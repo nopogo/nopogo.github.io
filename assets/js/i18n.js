@@ -359,7 +359,7 @@
 
     // ---- landing page, Nov 24 (afternoon): launch event, workout names, page links
     "A four-week clinic that trains your body's response to stress the way a gym trains muscle.": "Een clinic van vier weken die de reactie van je lichaam op stress traint zoals een gym je spieren traint.",
-    "The Disagreement": "De onenigheid",
+    "The Boiling Point": "Het kookpunt",
     "Do you ever feel out of control": "Voel je je weleens niet meer in controle",
     "exactly when it matters most?": "precies wanneer het er het meest toe doet?",
     "Some people are collected under pressure.": "Sommige mensen blijven beheerst onder druk.",
