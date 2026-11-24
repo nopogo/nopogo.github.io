@@ -534,6 +534,7 @@
     "BRAVR applies principles from more than fifteen years of academic research into stress-inducing VR, real-time biometrics, heart-rate variability and game-driven biofeedback.": "BRAVR past principes toe uit meer dan vijftien jaar wetenschappelijk onderzoek naar stressopwekkende VR, realtime biometrie, hartslagvariabiliteit en biofeedback via games.",
     "Every workout is designed to trigger a real stress response safely, measure it live, and teach your body to take back control faster each time.": "Elke workout is ontworpen om veilig een echte stressreactie op te wekken, die live te meten en je lichaam te leren elke keer sneller de controle terug te pakken.",
     "See the research": "Bekijk het onderzoek",
+    "Literature review (PDF)": "Literatuuronderzoek (pdf, Engels)",
     "years of research behind the method": "jaar onderzoek achter de methode",
     "peer-reviewed studies we build on": "peer-reviewed studies waarop we bouwen",
     "pre-seed raised, August 2025": "pre-seed opgehaald, augustus 2025",
