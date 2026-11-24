@@ -49,11 +49,13 @@
 .st-wide img{height:100%;aspect-ratio:auto;min-height:320px}
 .st-wide figcaption{grid-column:1/-1}
 @media (max-width: 760px){.st-note{float:none;width:100%;margin:0 0 20px!important;transform:none}.st-wide{grid-template-columns:minmax(0,1fr)}.st-wide img{min-height:0;aspect-ratio:4/3}}
-/* people: founders, then the team, then advisors */
-.founders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media (max-width: 900px){.founders{grid-template-columns:minmax(0,1fr)}}
+/* people: the whole team as equal cards, a quieter You? card, then advisors */
+.founders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media (max-width: 1000px){.founders{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width: 640px){.founders{grid-template-columns:minmax(0,1fr)}}
 .founders > div{background:#0A1C2C;border:1px solid #17304A;border-radius:20px;padding:clamp(24px,3vw,32px);display:flex;flex-direction:column;gap:14px}
 .founders .mono{width:88px;height:88px;font-size:34px}
 .founders .fp{width:136px;height:136px;border-radius:999px;object-fit:cover;display:block;border:1px solid #23415E;box-shadow:0 0 0 6px rgba(4,193,226,.06)}
+.you-card{max-width:420px;width:100%;margin:0 auto;box-sizing:border-box;border:1px dashed #23415E;border-radius:20px;padding:clamp(24px,3vw,32px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px}
+.you-card img{width:96px;height:96px;border-radius:999px;object-fit:cover;display:block;border:1px solid #23415E;filter:grayscale(.3);opacity:.85}
 .team-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;border-top:1px solid #17304A}@media (max-width: 900px){.team-row{grid-template-columns:minmax(0,1fr)}}
 .team-row > div{padding:24px 24px 24px 0;border-bottom:1px solid #17304A;display:flex;align-items:flex-start;gap:16px}
 .team-row img{flex:none;width:64px;height:64px;border-radius:999px;object-fit:cover;display:block;border:1px solid #23415E}

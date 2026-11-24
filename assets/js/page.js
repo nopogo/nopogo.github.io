@@ -47,7 +47,7 @@ if (this._hgHover && Date.now() - (this._hgHoverAt || 0) > 4000) { this._hgHover
 if (this._hgHover || document.hidden) return;
 if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 this._hgEl += 200;
-if (this._hgEl >= 6000) { this._hgEl = 0; const c = this.state || {}; this.setState({ heroIdx: ((c.heroIdx || 0) + 1) % 5, heroN: (c.heroN || 0) + 1 }); }
+if (this._hgEl >= 6000) { this._hgEl = 0; const c = this.state || {}; this.setState({ heroIdx: ((c.heroIdx || 0) + 1) % 6, heroN: (c.heroN || 0) + 1 }); this._hgTabInView(); }
 }, 200);
 if (typeof IntersectionObserver !== 'undefined') {
 this._io = new IntersectionObserver((entries) => {
@@ -75,12 +75,6 @@ cards[i] = en.isIntersecting && en.intersectionRatio >= 0.2;
 if (cards) this.setState({ cardsIn: cards });
 }, { threshold: [0, 0.15, 0.2, 0.4] });
 [this.hiwEl, this.quotesEl, this.card0, this.card1, this.card2].concat(this._rvEls || []).forEach((el) => { if (el) this._io.observe(el); });
-this._sentVis = this._sentVis || [];
-this._sio = new IntersectionObserver((entries) => {
-for (const en of entries) { const i = (this._sent || []).indexOf(en.target); if (i >= 0) this._sentVis[i] = en.isIntersecting; }
-this.tickGraph();
-}, { threshold: [0] });
-(this._sent || []).forEach((el) => { if (el) this._sio.observe(el); });
 this._qsentVis = this._qsentVis || [];
 this._qio = new IntersectionObserver((entries) => {
 for (const en of entries) { const i = (this._qsent || []).indexOf(en.target); if (i >= 0) this._qsentVis[i] = en.isIntersecting; }
@@ -118,11 +112,19 @@ if (this._pio) this._pio.disconnect();
 clearInterval(this._qTimer);
 clearInterval(this._hgTimer);
 if (this._io) this._io.disconnect();
-if (this._sio) this._sio.disconnect();
 if (this._qio) this._qio.disconnect();
 window.removeEventListener('scroll', this._onGraphScroll, { capture: true });
 window.removeEventListener('resize', this._onGraphScroll);
 if (this._graphRaf) cancelAnimationFrame(this._graphRaf);
+(this._gTimers || []).forEach(clearTimeout);
+}
+// phones: the moment tabs sit in one sideways-scrolling row; slide the active one into view (sideways only)
+_hgTabInView() {
+setTimeout(() => {
+const strip = this.hgTabsEl; if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+const b = strip.querySelector('[aria-selected="true"]'); if (!b) return;
+strip.scrollTo({ left: b.offsetLeft - strip.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+}, 60);
 }
 tickSteps() {
 if (this._io || this._hiwDone || !this.hiwEl) return;
@@ -180,57 +182,50 @@ if (next.some((v, i) => v !== cur[i])) this.setState({ cardsIn: next });
 tickGraph() {
 this.tickCards();
 this.tickQuotes();
-const wrap = this.graphWrap, stick = this.graphStick;
-if (!wrap || !stick) return;
+const box = this.graphBox;
+if (!box) return;
 const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-const final = !!this.props.graphFinal || reduce;
-let r = wrap.getBoundingClientRect();
+if (this.props.graphFinal || reduce) { if (!this._counted) { this._counted = true; this.setState({ gStep: 5 }); this.animScore(this.props.scoreTarget ?? 65, 0); } return; }
 const vh = window.innerHeight || 800;
-const span = Math.max(1, r.height - stick.offsetHeight);
-const hostScrolled = !!this._sio && vh > 1600;
-let shift = 0;
-if (hostScrolled) {
-const vis = this._sentVis || [];
-let first = -1;
-for (let i = 0; i < 120; i++) { if (vis[i]) { first = i; break; } }
-const step = r.height / 120;
-let T;
-if (first > 0) { T = -first * step; this._lastT = T; }
-else if (first === 0) { T = 100; this._lastT = T; }
-else { T = (this._lastT || 2000) < -span / 2 ? -r.height : 2000; }
-const fr = stick.getBoundingClientRect();
-const natural = (fr.top - r.top) - (this._shift || 0);
-const desired = final ? 0 : Math.min(span, Math.max(0, 32 - T));
-shift = Math.max(0, Math.round(desired - natural));
-r = { top: T, bottom: T + r.height, height: r.height };
+// design canvas: the whole page is in view at once, so just play it
+if (vh > 1600) { if (!this._gPlaying) this.playGraph(); return; }
+const r = box.getBoundingClientRect();
+const inView = r.top < vh * 0.65 && r.bottom > vh * 0.3;
+const gone = r.bottom < vh * 0.12 || r.top > vh * 0.92;
+if (inView && !this._gPlaying) this.playGraph();
+else if (gone && this._gPlaying) this.resetGraph();
 }
-const p = final ? 1 : Math.min(1, Math.max(0, (32 - r.top) / span));
-if (shift !== (this._shift || 0)) { this._shift = shift; this.setState({ graphShift: shift }); }
-if (final && !this._counted) { this._counted = true; this.countUp(true); }
-const stage = final ? 2 : (p < 0.25 ? 0 : (p < 0.5 ? 1 : 2));
-if (stage !== ((this.state && this.state.graphStage) || 0)) this.setState({ graphStage: stage });
-const reveal = p >= 0.7;
-const pinned = final || r.top <= 33;
-if (pinned !== !!(this.state && this.state.graphPinned)) {
-this.setState({ graphPinned: pinned });
-if (!final) {
-if (pinned) this.countUp(false);
-else { if (this._graphRaf) cancelAnimationFrame(this._graphRaf); this.setState({ graphScore: 1 }); }
+// the chart's timeline, about 4 s from the moment it scrolls into view
+playGraph() {
+this._gPlaying = true;
+(this._gTimers || []).forEach(clearTimeout);
+const at = (ms, fn) => this._gTimers.push(setTimeout(fn, ms));
+this._gTimers = [];
+this.setState({ gStep: 0 });
+at(250, () => { this.setState({ gStep: 1 }); this.animScore(this.props.scoreTarget ?? 65, 1200, true); }); // grades narrow to Ready, bar rises, number counts up
+at(1500, () => this.setState({ gStep: 2 })); // callout slides up
+at(2300, () => this.setState({ gStep: 3 })); // red line fades out
+at(3000, () => this.setState({ gStep: 4 })); // blue line fades out, black line remains
+at(3600, () => this.setState({ gStep: 5 })); // recovering / faltering marks (done by ~4.1 s)
 }
+resetGraph() {
+this._gPlaying = false;
+(this._gTimers || []).forEach(clearTimeout); this._gTimers = [];
+this.setState({ gStep: 0 });
+this.animScore(1, 600, false);
 }
-if (reveal !== !!(this.state && this.state.graphReveal)) this.setState({ graphReveal: reveal });
-}
-countUp(instant) {
-const target = this.props.scoreTarget ?? 65;
-if (instant) { this.setState({ graphScore: target }); return; }
+animScore(target, dur, followBar) {
 if (this._graphRaf) cancelAnimationFrame(this._graphRaf);
-const t0 = performance.now(), dur = 700;
+if (!dur) { this.setState({ graphScore: target }); return; }
+const from = (this.state && this.state.graphScore) || 1;
+const t0 = performance.now();
 const bz = (a, b, t) => 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
 const ease = (x) => { let lo = 0, hi = 1, t = x; for (let i = 0; i < 20; i++) { t = (lo + hi) / 2; if (bz(0.2, 0.2, t) < x) lo = t; else hi = t; } return bz(0.8, 1, t); };
 const step = (now) => {
 const k = Math.min(1, (now - t0) / dur);
-const e = (1 / (1 + 4 * (1 - ease(k))) - 0.2) / 0.8; // follow the Ready bar's actual width (other four grades shrink to 0)
-this.setState({ graphScore: Math.max(1, Math.round(1 + (target - 1) * e)) });
+// rising: follow the Ready bar's actual width as the other four grades shrink to 0
+const e = followBar ? (1 / (1 + 4 * (1 - ease(k))) - 0.2) / 0.8 : ease(k);
+this.setState({ graphScore: Math.max(1, Math.round(from + (target - from) * e)) });
 if (k < 1) this._graphRaf = requestAnimationFrame(step);
 };
 this._graphRaf = requestAnimationFrame(step);
@@ -285,13 +280,16 @@ const tLabel = (sl) => sl.ts.join(' & ');
 const pill = (on) => 'flex: 1 1 auto; text-align: center; border: 0; border-radius: 999px; padding: 10px 18px; min-height: 40px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; ' + (on ? 'background: #04C1E2; color: #03111E;' : 'background: transparent; color: #F6FBFF;');
 const set = (o) => this.setState(o);
 
-const workoutOpts = [['single', T('Single'), '30 min', T('One focused workout per session.'), 100], ['double', T('Double'), '60 min', T('Two workouts per session, plus a data review with your coach.'), 200]].map(([v, t, m, d, pr]) => { const on = len === v; return {
-title: t, time: m, desc: d, price: pr, due: pr - 25, pressed: on ? 'true' : 'false', pick: () => set({ len: v }),
+const PRICE = { single: 200, double: 350 };
+const DEPOSIT = 10;
+const depFor = () => DEPOSIT; // fixed deposit, whichever workout
+const workoutOpts = [['single', T('High Flyer'), '30 min', T('One focused workout per session.'), PRICE.single], ['double', T('High Performer'), '60 min', T('Two workouts per session, plus a data review with your coach.'), PRICE.double]].map(([v, t, m, d, pr]) => { const on = len === v; return {
+title: t, time: m, desc: d, price: pr, deposit: depFor(pr), due: pr - depFor(pr), pressed: on ? 'true' : 'false', pick: () => set({ len: v }),
 style: 'width: 100%; display: flex; gap: 16px; align-items: flex-start; text-align: left; font: inherit; color: inherit; cursor: pointer; box-sizing: border-box; padding: 22px 22px 22px 20px; border-radius: 20px; ' + (on ? 'background: rgba(4, 193, 226, 0.08); border: 1px solid #04C1E2; box-shadow: 0 0 0 1px #04C1E2 inset;' : 'background: #0A1C2C; border: 1px solid #17304A;'),
 dot: 'flex: none; width: 22px; height: 22px; margin-top: 6px; border-radius: 999px; box-sizing: border-box; transition: background 200ms ease, border-color 200ms ease; ' + (on ? 'border: 2px solid #04C1E2; background: #04C1E2; box-shadow: inset 0 0 0 4px #0A1C2C;' : 'border: 2px solid rgba(246, 251, 255, 0.35); background: transparent;')
 }; });
 const stepDot = (done) => 'flex: none; width: 38px; height: 38px; border-radius: 999px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; transition: background 400ms ease, color 400ms ease; ' + (done ? 'background: #04C1E2; color: #03111E; border: 1px solid #04C1E2; box-shadow: 0 0 0 4px rgba(4,193,226,0.12);' : 'background: transparent; color: #04C1E2; border: 1px solid rgba(4,193,226,.45);');
-const lengthOpts = [['single', T('Single · 30 min')], ['double', T('Double · 60 min')]].map(([v, l]) => ({ label: l, pressed: len === v, style: pill(len === v), pick: () => set({ len: v }) }));
+const lengthOpts = [['single', T('High Flyer · 30 min')], ['double', T('High Performer · 60 min')]].map(([v, l]) => ({ label: l, pressed: len === v, style: pill(len === v), pick: () => set({ len: v }) }));
 const patternOpts = [['same', T('Same slot each week')], ['each', T('Pick each week')]].map(([v, l]) => ({ label: l, pressed: pattern === v, style: pill(pattern === v), pick: () => set({ pattern: v, week: 1 }) }));
 
 const weekTabs = [1, 2, 3, 4].map((w) => {
@@ -320,10 +318,10 @@ else if (full) style += 'background: transparent; border: 1px dashed #23415E; co
 else if (noPair) style += 'background: transparent; border: 1px dashed #23415E; color: #6B7C8C; cursor: not-allowed;';
 else if (selected) style += 'background: #04C1E2; border: 1px solid #04C1E2; color: #03111E; cursor: pointer;';
 else style += 'background: #0F2638; border: 1px solid #23415E; color: #F6FBFF; cursor: pointer;';
-const label = closed ? '—' : full ? T('Full') : noPair ? T('Single only') : selected ? T('Selected') : T('Open');
+const label = closed ? '—' : full ? T('Full') : noPair ? T('High Flyer only') : selected ? T('Selected') : T('Open');
 return {
 label, style, selected, disabled: closed || full || noPair,
-aria: (isSame ? dayLong[d] : DS(d) + ' ' + fmt(dateFor(week, days.indexOf(d)))) + ' ' + t + ', ' + (closed ? T('not available') : full ? T('full') : noPair ? T('no free slot next to it for a double') : selected ? T('selected') + (isDouble && curSel ? T(', together with ') + curSel.ts.filter((x) => x !== t)[0] : '') : T('open') + (isDouble ? T(', books two slots') : '')),
+aria: (isSame ? dayLong[d] : DS(d) + ' ' + fmt(dateFor(week, days.indexOf(d)))) + ' ' + t + ', ' + (closed ? T('not available') : full ? T('full') : noPair ? T('no free slot next to it for a High Performer') : selected ? T('selected') + (isDouble && curSel ? T(', together with ') + curSel.ts.filter((x) => x !== t)[0] : '') : T('open') + (isDouble ? T(', books two slots') : '')),
 pick: () => {
 if (closed || full || noPair) return;
 if (isSame) { set({ same: key, clashErr: false }); return; }
@@ -336,7 +334,6 @@ set({ picks: np, week: next, clashErr: false });
 })
 }));
 
-const price = isDouble ? 200 : 100;
 const chosen = [1, 2, 3, 4].filter((w) => selFor(w)).length;
 const sameSel = isSame ? selFor(1) : null;
 const complete = isSame ? !!sameSel : chosen === 4;
@@ -353,10 +350,19 @@ const ctaHint = isSame ? T('Choose a slot first') : (NLX ? 'Kies nog ' + left + 
 const F = S.f || {};
 const setF = (k, v) => this.setState({ f: Object.assign({}, (this.state && this.state.f) || {}, { [k]: v }) });
 const field = (k) => (e) => setF(k, e.target.value);
+const basePrice = isDouble ? PRICE.double : PRICE.single;
+const deposit = depFor(basePrice);
+const codeIn = ((F.code || '').trim() || (F.ccode || '').trim());
+// codes the page accepts: BRAVR_CONFIG.DISCOUNT_CODES on the live site; on this board any code counts
+const codeList = ((typeof window !== 'undefined' && window.BRAVR_CONFIG && window.BRAVR_CONFIG.DISCOUNT_CODES) || []).map((c) => String(c).trim().toUpperCase());
+const codeOk = !!codeIn && (!codeList.length || codeList.includes(codeIn.toUpperCase()));
+const price = codeOk ? Math.round(basePrice / 2) : basePrice;
 const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(F.email || '');
 const missing = [];
 if (!(F.name || '').trim()) missing.push(T('your name'));
 if (!emailOk) missing.push(T('a valid email'));
+if (!F.year) missing.push(T('your year of birth'));
+if (!F.gender) missing.push(T('a gender option'));
 if (!F.health) missing.push(T('the health check'));
 if (!F.meds) missing.push(T('the medication question'));
 if (!F.consent) missing.push(T('your consent'));
@@ -364,7 +370,7 @@ const pay = F.pay || 'ideal';
 const payOpts = [['ideal', 'iDEAL'], ['card', T('Card')]].map(([v, l]) => ({ label: l, pressed: pay === v, style: pill(pay === v), pick: () => setF('pay', v) }));
 const medOpts = [['no', T('No')], ['yes', T('Yes')], ['skip', T("I'd rather not say")]].map(([v, l]) => ({ label: l, pressed: F.meds === v, style: pill(F.meds === v), pick: () => setF('meds', v) }));
 const confirmed = !!S.confirmed;
-const bookingLines = [{ label: T('Session'), value: isDouble ? T('Double · 60 min × 4') : T('Single · 30 min × 4') }].concat(
+const bookingLines = [{ label: T('Session'), value: isDouble ? T('High Performer · 60 min × 4') : T('High Flyer · 30 min × 4') }].concat(
 isSame ? [{ label: isDouble ? T('Weekly slots') : T('Weekly slot'), value: sameSel ? slotText : T('Not chosen') }] : picksList.map((p) => ({ label: p.week, value: p.value })));
 const myKeys = []; [1, 2, 3, 4].forEach((w) => { const k = selFor(w); if (k) k.ts.forEach((t) => myKeys.push(w + ':' + k.d + ' ' + t)); });
 let firstText = '';
@@ -382,11 +388,12 @@ signupId: ref, name: (F.name || '').trim(), email: (F.email || '').trim(), phone
 codeType: code ? 'member' : ccode ? 'community' : '', discountCode: code || ccode, memberCode: code, communityCode: ccode,
 health: F.health ? 'none apply' : '', meds: F.meds || '', consent: F.consent ? 'yes' : '', payMethod: pay,
 length: len, pattern, slots: slotSummary, firstSession: firstText, startWeek: st.label,
-price: '€' + price, deposit: '€25', dueAtFirstSession: '€' + (price - 25), website: F.website || ''
+listPrice: '€' + basePrice, price: '€' + price, codeApplied: codeOk ? 'yes (50%)' : (codeIn ? 'not recognised' : ''), deposit: '€' + deposit, dueAtFirstSession: '€' + (price - deposit),
+yearBorn: F.year || '', gender: F.gender || '', heardFrom: (F.heard || '').trim(), website: F.website || ''
 };
 payload.slotKeys = myKeys.join(', ');
 payload.slotPlain = isSame ? sameSel.d + ' ' + sameSel.ts.join('+') + ' weekly' : [1, 2, 3, 4].map((w) => { const k = selFor(w); return 'W' + w + ' ' + k.d + ' ' + k.ts.join('+'); }).join(' | ');
-const ui = { len, pattern, same: S.same || null, picks, week, f: Object.assign({}, F, { website: '' }), ref, confirmed: true, mine: myKeys, lines: bookingLines.map((b) => ({ label: b.label, value: b.value })), firstText, due: price - 25, savedAt: Date.now() };
+const ui = { len, pattern, same: S.same || null, picks, week, f: Object.assign({}, F, { website: '' }), ref, confirmed: true, mine: myKeys, lines: bookingLines.map((b) => ({ label: b.label, value: b.value })), firstText, due: price - deposit, deposit, savedAt: Date.now() };
 this._sending = true;
 this.setState({ sending: true, sendErr: false, tried: false, clashErr: false });
 // last look at the sheet: has someone taken one of these slots in the meantime?
@@ -400,8 +407,12 @@ this._sending = false;
 this.setState({ sending: false, confirmed: true, ref, mine: myKeys });
 }).catch(() => { this._sending = false; this.setState({ sending: false, sendErr: true }); });
 };
-const gPinned = !!this.props.graphFinal || !!S.graphPinned;
-const gradeT = 'transition: flex-grow 700ms cubic-bezier(.2,.8,.2,1), padding 700ms cubic-bezier(.2,.8,.2,1), opacity 400ms ease; min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; flex-shrink: 1; flex-basis: 0;';
+const gReduce = !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const gFinal = !!this.props.graphFinal || gReduce;
+const gStep = gFinal ? 5 : (S.gStep || 0);
+const gPinned = gStep >= 1;
+const gDur = gStep >= 1 ? 1200 : 600;
+const gradeT = 'transition: flex-grow ' + gDur + 'ms cubic-bezier(.2,.8,.2,1), padding ' + gDur + 'ms cubic-bezier(.2,.8,.2,1), opacity ' + Math.round(gDur * 0.6) + 'ms ease; min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; flex-shrink: 1; flex-basis: 0;';
 const gradeStyle = (i) => {
 const ready = i === 3, last = i === 4;
 if (gPinned) return gradeT + (ready ? ' flex-grow: 1; opacity: 1; padding-right: 0;' : ' flex-grow: 0; opacity: 0; padding-right: 0;');
@@ -438,8 +449,9 @@ const cardAnim = (i, delay) => {
 const on = cardsAll || !!cardsIn[i];
 return 'transition: opacity 650ms cubic-bezier(.2,.8,.2,1) ' + delay + 'ms, transform 650ms cubic-bezier(.2,.8,.2,1) ' + delay + 'ms; ' + (on ? 'opacity: 1; transform: translateY(0);' : 'opacity: 0; transform: translateY(28px);');
 };
-const gReveal = !!this.props.graphFinal || !!S.graphReveal;
-const gStage = this.props.graphFinal ? 2 : (S.graphStage || 0);
+const gCall = gStep >= 2;
+const gStage = gStep >= 4 ? 2 : gStep >= 3 ? 1 : 0;
+const gReveal = gStep >= 5;
 const ease = 'transition: opacity 600ms cubic-bezier(.2,.8,.2,1), transform 600ms cubic-bezier(.2,.8,.2,1);';
 const tagBase = 'position: absolute; padding: 0.5cqw 1.1cqw; border-radius: 0.5cqw; font-family: \'Space Grotesk\', sans-serif; font-size: max(11px, 1.7cqw); line-height: 1.2; white-space: nowrap; ' + ease;
 const shown = (dy) => gReveal ? 'opacity: 1; transform: translateY(0);' : 'opacity: 0; transform: translateY(' + dy + ');';
@@ -456,12 +468,12 @@ hsV.rvStage = rv(1, 4, 'flex: 1 1 480px; min-width: 0; display: flex; flex-direc
 const hgN = S.heroN || 0, hgI = S.heroIdx || 0, hgPause = !!S.heroPause;
 const hgReduce = hiwReduce;
 const hgV = {};
-[0, 1, 2, 3, 4].forEach((i) => {
+[0, 1, 2, 3, 4, 5].forEach((i) => {
 const on = i === hgI;
-hgV['hgPick' + i] = () => { this._hgEl = 0; if (i !== ((this.state && this.state.heroIdx) || 0)) this.setState({ heroIdx: i, heroN: ((this.state && this.state.heroN) || 0) + 1 }); };
+hgV['hgPick' + i] = () => { this._hgEl = 0; if (i !== ((this.state && this.state.heroIdx) || 0)) { this.setState({ heroIdx: i, heroN: ((this.state && this.state.heroN) || 0) + 1 }); this._hgTabInView(); } };
 hgV['hgSel' + i] = on ? 'true' : 'false';
 hgV['hgHid' + i] = on ? 'false' : 'true';
-hgV['hgImg' + i] = 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: ' + ['50% 30%', '0% 50%', '27% center', '50% 35%', '27% center'][i] + '; transition: opacity 2400ms cubic-bezier(.45,0,.55,1), transform ' + (on ? '8000ms cubic-bezier(.2,.6,.3,1)' : '2400ms cubic-bezier(.45,0,.55,1)') + '; ' + (on ? 'opacity: 1; transform: scale(1);' : 'opacity: 0; transform: scale(1.06);');
+hgV['hgImg' + i] = 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: ' + ['50% 30%', '0% 50%', '27% center', '50% 35%', '27% center', '49% 30%'][i] + '; transition: opacity 2400ms cubic-bezier(.45,0,.55,1), transform ' + (on ? '8000ms cubic-bezier(.2,.6,.3,1)' : '2400ms cubic-bezier(.45,0,.55,1)') + '; ' + (on ? 'opacity: 1; transform: scale(1);' : 'opacity: 0; transform: scale(1.06);');
 hgV['hgTxt' + i] = 'position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 10px; transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1) ' + (on ? '450ms' : '0ms') + ', transform 700ms cubic-bezier(0.16, 1, 0.3, 1) ' + (on ? '450ms' : '0ms') + '; ' + (on ? 'opacity: 1; transform: none;' : 'opacity: 0; transform: translateY(18px); pointer-events: none;');
 hgV['hgTab' + i] = 'position: relative; overflow: hidden; flex: 1 1 auto; min-height: 44px; padding: 10px 14px; border-radius: 10px; cursor: pointer; font-family: \'Open Sans\', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background 300ms ease, color 300ms ease, border-color 300ms ease; ' + (on ? 'background: rgba(246,251,255,0.14); color: #F6FBFF; border: 1px solid rgba(4,193,226,0.55);' : 'background: rgba(0,0,0,0.38); color: #A9BCCD; border: 1px solid rgba(246,251,255,0.12);');
 hgV['hgProg' + i] = 'position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #04C1E2; transform-origin: left center; ' + (on && !hgReduce ? 'animation: ' + (hgN % 2 ? 'hgProgB' : 'hgProgA') + ' ' + 6000 + 'ms linear both; animation-play-state: ' + (hgPause ? 'paused' : 'running') + ';' : 'transform: scaleX(' + (on ? 1 : 0) + ');');
@@ -471,6 +483,7 @@ hgV.hgMove = () => { this._hgHoverAt = Date.now(); if (!this._hgHover) { this._h
 hgV.hgEnter = () => { this._hgHover = true; this._hgHoverAt = Date.now(); if (!(this.state && this.state.heroPause)) this.setState({ heroPause: true }); };
 hgV.hgLeave = () => { this._hgHover = false; if (this.state && this.state.heroPause) this.setState({ heroPause: false }); };
 hgV.rvGal = rv(0, 3, 'flex: 1 1 440px; min-width: 0; ');
+hgV.setHgTabs = (el) => { this.hgTabsEl = el; };
 const faqOpen = S.faqOpen || {};
 const faqV = {};
 for (let i = 0; i < 9; i++) {
@@ -484,12 +497,11 @@ return {
 ...faqV,
 ...hgV,
 ...hsV,
-graphScore: S.graphScore ?? (this.props.graphFinal ? (this.props.scoreTarget ?? 65) : 1),
-scoreLineStyle: 'position: absolute; left: 0; width: 100%; height: 0; top: ' + ((806 - (S.graphScore ?? (this.props.graphFinal ? (this.props.scoreTarget ?? 65) : 1)) * 7.43) / 8.4).toFixed(3) + '%',
-scrollHint: 'flex: none; display: flex; align-items: center; gap: 8px; transition: opacity 500ms ease; opacity: ' + (gStage < 2 ? 1 : 0) + ';',
-calloutStyle: 'position: relative; display: flex; align-items: center; gap: 14px; margin-top: 6px; padding: 16px 22px; border-radius: 14px; background: #04C1E2; box-shadow: 0 10px 30px rgba(4, 193, 226, 0.28); ' + ease + ' ' + shown('12px'),
+graphScore: S.graphScore ?? (gFinal ? (this.props.scoreTarget ?? 65) : 1),
+scoreLineStyle: 'position: absolute; left: 0; width: 100%; height: 0; top: ' + ((806 - (S.graphScore ?? (gFinal ? (this.props.scoreTarget ?? 65) : 1)) * 7.43) / 8.4).toFixed(3) + '%; transition: top 600ms cubic-bezier(.2,.8,.2,1)',
+calloutStyle: 'position: relative; display: flex; align-items: center; gap: 14px; margin-top: 6px; padding: 16px 22px; border-radius: 14px; background: #04C1E2; box-shadow: 0 10px 30px rgba(4, 193, 226, 0.28); transition: opacity 700ms cubic-bezier(.2,.8,.2,1), transform 700ms cubic-bezier(.2,.8,.2,1); ' + (gCall ? 'opacity: 1; transform: translateY(0);' : 'opacity: 0; transform: translateY(32px);'),
 gradeStyle0: gradeStyle(0), gradeStyle1: gradeStyle(1), gradeStyle2: gradeStyle(2), gradeStyle3: gradeStyle(3), gradeStyle4: gradeStyle(4),
-gImg0: 'position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 500ms ease; opacity: ' + (gStage === 0 ? 1 : 0), gImg1: 'position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 500ms ease; opacity: ' + (gStage === 1 ? 1 : 0), gImg2: 'position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 500ms ease; opacity: ' + (gStage === 2 ? 1 : 0),
+gImg0: 'position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 600ms ease; opacity: ' + (gStage === 0 ? 1 : 0), gImg1: 'position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 600ms ease; opacity: ' + (gStage === 1 ? 1 : 0), gImg2: 'position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 600ms ease; opacity: ' + (gStage === 2 ? 1 : 0),
 setHiw: (el) => { this.hiwEl = el; },
 hiw1: rise(0), hiwImgA: rise(180, 28), hiwImgB: rise(300, 28),
 hiw2: rise(800), hiwVid: 'flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; ' + rise(960, 28),
@@ -524,7 +536,7 @@ fCcode: F.ccode || '', onCcode: field('ccode'),
 codeOff: !!(F.ccode || '').trim(), ccodeOff: !!(F.code || '').trim(),
 codeLab: 'display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #A9BCCD; transition: opacity 250ms ease; opacity: ' + ((F.ccode || '').trim() ? 0.4 : 1) + ';',
 ccodeLab: 'display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #A9BCCD; transition: opacity 250ms ease; opacity: ' + ((F.code || '').trim() ? 0.4 : 1) + ';',
-codeNote: (F.code || '').trim() ? T('Member code in use. Clear it to use a community code instead.') : (F.ccode || '').trim() ? T('Community code in use. Clear it to use a member code instead.') : T('One code per booking: member or community, not both.'),
+codeNote: codeIn && !codeOk ? T('We don\'t recognise that code. Check it, or book at the full price.') : (F.code || '').trim() ? T('Member code applied: 50% off. Clear it to use a community code instead.') : (F.ccode || '').trim() ? T('Community code applied: 50% off. Clear it to use a member code instead.') : T('One code per booking: member or community, not both.'),
 rvRef6: (el) => { this._rvEls = this._rvEls || []; this._rvEls[6] = el; }, rv6h: rv(6, 1, 'flex: 1 1 240px; '),
 rv5s: rv(5, 2),
 rvRef5: (el) => { this._rvEls = this._rvEls || []; this._rvEls[5] = el; }, rv5h: rv(5, 1, ''),
@@ -532,7 +544,7 @@ rv5e: rv(5, 0),
 rv4s: rv(4, 2),
 rvRef4: (el) => { this._rvEls = this._rvEls || []; this._rvEls[4] = el; }, rv4h: rv(4, 1, ''),
 rv4e: rv(4, 0),
-qb0: qBeat(0), qb1: qBeat(1), qq: rv(3, 12, ''),
+qb0: qBeat(0), qb1: qBeat(1), qq: rv(3, 12, ''), pfQ: rv(8, 10, ''),
 rv3s: rv(3, 16, 'display: flex; flex-wrap: wrap; gap: 32px clamp(32px, 5vw, 64px); align-items: center; '),
 qSel0: qActive === 0 ? 'true' : 'false', qSel1: qActive === 1 ? 'true' : 'false', qSel2: qActive === 2 ? 'true' : 'false',
 qPick0: () => this.qGo(0), qPick1: () => this.qGo(1), qPick2: () => this.qGo(2),
@@ -548,9 +560,8 @@ rvRef0: (el) => { this._rvEls = this._rvEls || []; this._rvEls[0] = el; }, rv0h:
 rv0e: rv(0, 0),
 setCard0: (el) => { this.card0 = el; }, setCard1: (el) => { this.card1 = el; }, setCard2: (el) => { this.card2 = el; },
 cardH0: cardAnim(0, 0), cardP0: cardAnim(0, 140), cardH1: cardAnim(1, 0), cardP1: cardAnim(1, 140), cardH2: cardAnim(2, 0), cardP2: cardAnim(2, 140),
-graphFigStyle: 'position: sticky; top: 32px; margin: 0; display: flex; flex-direction: column; gap: min(40px, 3.5vh); transition: transform 250ms ease-out; transform: translateY(' + (S.graphShift || 0) + 'px)',
-sentinels: Array.from({ length: 120 }, (_, i) => ({ ref: (el) => { this._sent = this._sent || []; this._sent[i] = el; }, style: 'position: absolute; left: 0; width: 1px; height: 1px; top: ' + (i * 100 / 120) + '%' })),
-setGraphWrap: (el) => { this.graphWrap = el; }, setGraphStick: (el) => { this.graphStick = el; }, 
+graphFigStyle: 'margin: 0; display: flex; flex-direction: column; gap: min(40px, 3.5vh)',
+setGraphWrap: (el) => { this.graphWrap = el; }, setGraphStick: (el) => { this.graphStick = el; }, setGraphBox: (el) => { this.graphBox = el; }, 
 recBoxStyle: boxBase + ' left: 35.3%; top: 8.9%; width: 9.8%; height: 57.1%; background: rgba(120, 132, 200, 0.18); border: 2px dotted #3B4A8A;',
 falBoxStyle: boxBase + ' left: 52.4%; top: 32.1%; width: 9.5%; height: 37.5%; background: rgba(20, 20, 20, 0.14); border: 2px dotted #222222;',
 recTagStyle: tagBase + ' left: 31.5%; top: 2.2%; background: #04C1E2; color: #03111E; ' + shown('-1.2cqw'),
@@ -564,11 +575,14 @@ setVideo: (el) => { this.video = el; },
 lengthOpts, workoutOpts, patternOpts, weekTabs, headers, rows,
 stepDot1: stepDot(true), stepDot2: stepDot(complete), stepDot3: stepDot(!!S.confirmed),
 isSame, isEach: !isSame, isDouble,
-title: isDouble ? T('Double') : T('Single'),
+title: isDouble ? T('High Performer') : T('High Flyer'),
 subtitle: isDouble ? T('60 minutes a week, four weeks') : T('30 minutes a week, four weeks'),
 detail: isDouble ? T('Two workouts per session, plus a data review with your coach.') : T('One focused workout per session.'),
 slotText, slotColor: sameSel ? '#F6FBFF' : '#A9BCCD', picksList,
-price, due: price - 25, complete, incomplete: !complete, ctaHint,
+price, basePrice, deposit, codeOk, due: price - deposit, complete, incomplete: !complete, ctaHint,
+yearOpts: [{ value: '', label: T('Choose a year'), sel: !F.year }].concat(Array.from({ length: 2008 - 1940 + 1 }, (_, i) => { const y = String(2008 - i); return { value: y, label: y, sel: F.year === y }; }), [{ value: 'before 1940', label: T('Before 1940'), sel: F.year === 'before 1940' }]),
+genderOpts: [['', 'Choose one'], ['man', 'Man'], ['woman', 'Woman'], ['non-binary', 'Non-binary'], ['not listed', 'Not listed'], ['prefer not to say', 'Prefer not to say']].map(([v, l]) => ({ value: v, label: T(l), sel: (F.gender || '') === v })),
+onYear: field('year'), onGender: field('gender'), fHeard: F.heard || '', onHeard: field('heard'),
 fName: F.name || '', fEmail: F.email || '', fPhone: F.phone || '', fTrain: F.train || '', fArea: F.area || '', fCode: F.code || '',
 onName: field('name'), onEmail: field('email'), onPhone: field('phone'), onTrain: field('train'), onArea: field('area'), onCode: field('code'),
 fHealth: !!F.health, fConsent: !!F.consent,

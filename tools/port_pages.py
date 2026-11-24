@@ -24,6 +24,8 @@ BLOB = {
  '07a479b5a02466a344462bcbcb2c7c01':'assets/img/team/scott-williamson.jpg',
  '1047d71e981d6b70ba6eaa46894f1b3a':'assets/img/team/kelli-dunlap.jpg',
  '6714c891b53c38be619c82a06a47e67f':'assets/img/team/egi-cuijten-niks.jpg',
+ 'e0285d4631daba34e1f663117f40209f':'assets/img/team/you.jpg',
+ 'd47d12db54a1016534c4906886b93e58':'assets/img/graph-1.png',
 }
 GRAIN = 'da2da537b2a99bc3085fbf6c9232a065'
 def blobs(s):

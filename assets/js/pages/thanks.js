@@ -30,10 +30,10 @@ if (b) this.setState({ booking: b });
 thanksVals() {
 const S = this.state || {};
 const sample = !window.I18N;
-const b = S.booking || (sample ? { ref: 'BRV-7KQ2MX', lines: [{ label: 'Session', value: 'Double · 60 min × 4' }, { label: 'Weekly slots', value: 'Wednesdays at 18:15 & 19:00, 20 Jan to 10 Feb' }], firstText: 'Wed 20 Jan at 18:15', due: 175 } : null);
+const b = S.booking || (sample ? { ref: 'BRV-7KQ2MX', lines: [{ label: 'Session', value: 'High Performer · 60 min × 4' }, { label: 'Weekly slots', value: 'Wednesdays at 18:15 & 19:00, 20 Jan to 10 Feb' }], firstText: 'Wed 20 Jan at 18:15', due: 340, deposit: 10 } : null);
 return {
 tHas: !!b, tNone: !b,
-tRef: b ? b.ref : '', tLines: b ? (b.lines || []) : [], tFirst: b ? (b.firstText || '') : '', tDue: b ? b.due : ''
+tRef: b ? b.ref : '', tLines: b ? (b.lines || []) : [], tFirst: b ? (b.firstText || '') : '', tDue: b ? b.due : '', tDep: b ? (b.deposit != null ? b.deposit : 25) : ''
 };
 }
 

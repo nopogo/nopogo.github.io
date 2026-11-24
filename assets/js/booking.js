@@ -18,12 +18,13 @@
     return out;
   }
 
+  // One Stripe Payment Link for the fixed €10 deposit, whichever workout.
+  // The member/community code is not sent to Stripe: it halves the pilot price, not the deposit.
   function stripeUrl(p) {
     var link = (CFG.STRIPE_PAYMENT_LINK || '').trim();
     if (!link) return '';
     var u = new URL(link);
     if (p.email) u.searchParams.set('prefilled_email', p.email);
-    if (p.discountCode) u.searchParams.set('prefilled_promo_code', p.discountCode);
     u.searchParams.set('client_reference_id', p.signupId);
     u.searchParams.set('locale', p.lang === 'nl' ? 'nl' : 'en');
     return u.toString();

@@ -14,7 +14,7 @@ html{scroll-behavior:smooth}
 body{margin:0; background-color: #03111E; }
 a{color:#04C1E2}a:hover{color:#6FE3F5}
 h1,h2,h3,p{margin:0}
-.pg{position:relative;--s-section:clamp(96px,10vw,144px);--s-intro:clamp(40px,4.5vw,64px);--s-col:clamp(40px,5vw,80px);--s-head:16px;--s-card:clamp(20px,3vw,32px);--base:#03111E;--hero:#010A13;--hiw:#071A2B;--data:#041523;--quote:#061826;--pop:#081C2E;--chk:#03111E;--faq:#061826;overflow-x:clip}
+.pg{position:relative;--s-section:clamp(64px,7.5vw,112px);--s-intro:clamp(32px,4vw,56px);--s-col:clamp(40px,5vw,80px);--s-head:16px;--s-card:clamp(20px,3vw,32px);--base:#03111E;--hero:#010A13;--hiw:#071A2B;--data:#041523;--quote:#061826;--pop:#081C2E;--chk:#03111E;--faq:#061826;overflow-x:clip}
 .pg::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;background:url(../img/grain.png);background-size:160px 160px;opacity:.55;mix-blend-mode:overlay}
 .tx{position:relative;isolation:isolate}
 .tx::before,.tx::after{content:"";position:absolute;pointer-events:none;z-index:-1}
@@ -78,6 +78,8 @@ html[lang="nl"] .qline{--qk:37.3}
 .cap-cols li{position:relative;padding-left:18px;font-size:13px;line-height:1.5;color:#A9BCCD}
 .cap-cols li::before{content:"";position:absolute;left:2px;top:.55em;width:6px;height:6px;border-radius:999px;background:#04C1E2;box-shadow:0 0 0 3px rgba(4,193,226,.15)}
 @media (max-width: 640px){.cap-cols{grid-template-columns:minmax(0,1fr)}}
+.more-card{transition:border-color 200ms ease, background 200ms ease}.more-card:hover{border-color:#04C1E2!important;background:#0F2638!important}
+@media (max-width: 600px){.tx-hero{padding-top:32px!important}.tx-hero [aria-label="Moments that matter"]{aspect-ratio:1/1!important}.tx-hero [aria-label="Moments that matter"] p{font-size:34px!important}.hg-tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:0 -2px!important;padding:0 2px 2px!important}.hg-tabs::-webkit-scrollbar{display:none}.hg-tabs > button{flex:0 0 auto!important}.wo-card{padding:16px!important;gap:12px!important}.wo-card > span:last-child{gap:6px!important}.bk-chips{gap:10px!important}.bk-step{gap:14px!important}}
 .wo-card{transition:border-color 200ms ease, background 200ms ease, transform 200ms ease}.wo-card:hover{transform:translateY(-2px)}
 @media (prefers-reduced-motion: reduce){.wo-card:hover{transform:none}}
 .topnav{display:flex;align-items:center;gap:28px;margin-left:auto;margin-right:8px}
