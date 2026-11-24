@@ -3,7 +3,7 @@ usage: python3 port_pages.py BOARDS_DIR REPO_DIR
 Head (title, meta) is kept from the existing page; markup, script and page CSS come from the board."""
 import re, sys, os, hashlib
 BD, R = sys.argv[1], sys.argv[2]
-PAGES = [('about','About'),('research','Research'),('contact','Contact'),('privacy','Privacy'),('thanks','Thanks'),('404','NotFound')]
+PAGES = [('about','About'),('research','Research'),('contact','Contact'),('privacy','Privacy'),('terms','Terms'),('thanks','Thanks'),('404','NotFound')]
 BLOB = {
  'aa6ac257a64b8770866cd2b8d079af93':'assets/img/bravr-logo.svg',
  '94699890906a16d1b1de29ba8cb1d8c2':'assets/img/graph-2.png',
@@ -43,7 +43,8 @@ for slug, board in PAGES:
     css = '/* Generated from the ' + board + ' design board. */\n' + css.replace('/_blob/' + GRAIN, '../../img/grain.png').strip() + '\n'
     open(f'{R}/assets/css/pages/{slug}.css', 'w').write(css)
     body = blobs(b[b.index('<div class="pg"'):b.index('</x-dc>')].rstrip())
-    script = b[b.index('class Component'):b.rindex('</script>')].strip()
+    _c = b.index('class Component'); _o = b.index('>', b.rindex('<script', 0, _c)) + 1
+    script = (b[_o:_c].strip() + '\n' if b[_o:_c].strip() else '') + b[_c:b.rindex('</script>')].strip()  # board helpers above the class come along
     js = ('/* BRAVR ' + board + ' page. Generated from the design board; edit the board, not this file. */\n(function () {\n\'use strict\';\n'
           + script + '\nfunction start() { window.DCLite.mount(document.getElementById(\'page-tpl\'), Component, {}, document.getElementById(\'app\'), window.I18N.translateTree); }\n'
           'if (document.readyState === \'loading\') document.addEventListener(\'DOMContentLoaded\', start); else start();\n})();\n')

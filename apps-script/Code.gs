@@ -26,8 +26,8 @@ const COLUMNS = [
   'yearBorn', 'gender', 'heardFrom',
   'slotPlain', 'length', 'pattern', 'slots', 'firstSession', 'startWeek', 'slotKeys',
   'listPrice', 'price', 'deposit', 'dueAtFirstSession', 'payMethod',
-  'codeType', 'codeApplied', 'discountCode', 'memberCode', 'communityCode',
-  'health', 'meds', 'consent',
+  'codeType', 'codeApplied', 'discountCode', 'requestCode', 'memberCode', 'communityCode',
+  'health', 'meds', 'consent', 'termsAccepted', 'termsVersion',
   'lang', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
   'referrer', 'page'
 ];

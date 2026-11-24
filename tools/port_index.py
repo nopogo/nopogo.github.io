@@ -63,6 +63,11 @@ open(ip, 'w').write(s[:a] + body + '\n' + s[e:])
 new_script = b[b.index('class Component'):b.rindex('</script>')].strip() + '\n'
 pj = R + '/assets/js/page.js'; js = open(pj).read()
 pre, post = js[:js.index('class Component')], js[js.index('const PROPS'):]
+# board helpers above the class (e.g. the .ics builder) replace the previous copy in page.js
+_c = b.index('class Component'); _o = b.index('>', b.rindex('<script', 0, _c)) + 1
+helpers = b[_o:_c].strip()
+if '// launch event calendar file' in pre: pre = pre[:pre.index('// launch event calendar file')]
+if helpers: pre = pre.rstrip('\n') + '\n' + helpers + '\n'
 basep = R + '/tools/ported/OwnVenue.script.js'
 if RESOLVED:
     merged = open(RESOLVED).read()

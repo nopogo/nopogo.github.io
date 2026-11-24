@@ -1,6 +1,25 @@
 /* BRAVR Thanks page. Generated from the design board; edit the board, not this file. */
 (function () {
 'use strict';
+// launch event calendar file (.ics): BRAVR_CONFIG.LAUNCH_EVENT on the live site; this board shows a sample date
+const launchEvent = () => {
+const cfg = typeof window !== 'undefined' && window.BRAVR_CONFIG;
+if (cfg) return cfg.LAUNCH_EVENT || {};
+return { title: 'BRAVR launch event', start: '2027-01-09T18:00:00+01:00', end: '2027-01-09T20:00:00+01:00', location: 'Central Amsterdam (exact address by email)', description: 'Your place at the BRAVR Amsterdam pilot launch event.' };
+};
+const icsFor = (ref) => {
+const ev = launchEvent();
+const a = new Date(ev.start || ''), b = new Date(ev.end || ev.start || '');
+if (isNaN(a)) return '';
+const end = isNaN(b) || b <= a ? new Date(a.getTime() + 2 * 3600e3) : b;
+const z = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const esc = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+const desc = (ev.description || '') + (ref ? '\nBooking reference: ' + ref : '');
+const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BRAVR Technologies//Pilot//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+'UID:launch-' + z(a) + (ref ? '-' + String(ref).replace(/[^A-Za-z0-9]/g, '') : '') + '@bravr.io', 'DTSTAMP:' + z(new Date()), 'DTSTART:' + z(a), 'DTEND:' + z(end),
+'SUMMARY:' + esc(ev.title || 'BRAVR launch event'), 'LOCATION:' + esc(ev.location || 'Central Amsterdam'), 'DESCRIPTION:' + esc(desc), 'END:VEVENT', 'END:VCALENDAR'];
+return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
+};
 class Component extends DCLogic {
 
 langVals() {
@@ -33,7 +52,8 @@ const sample = !window.I18N;
 const b = S.booking || (sample ? { ref: 'BRV-7KQ2MX', lines: [{ label: 'Session', value: 'High Performer · 60 min × 4' }, { label: 'Weekly slots', value: 'Wednesdays at 18:15 & 19:00, 20 Jan to 10 Feb' }], firstText: 'Wed 20 Jan at 18:15', due: 340, deposit: 10 } : null);
 return {
 tHas: !!b, tNone: !b,
-tRef: b ? b.ref : '', tLines: b ? (b.lines || []) : [], tFirst: b ? (b.firstText || '') : '', tDue: b ? b.due : '', tDep: b ? (b.deposit != null ? b.deposit : 25) : ''
+tRef: b ? b.ref : '', tLines: b ? (b.lines || []) : [], tFirst: b ? (b.firstText || '') : '', tDue: b ? b.due : '', tDep: b ? (b.deposit != null ? b.deposit : 10) : '',
+tIcsHref: b ? icsFor(b.ref) : '', tIcs: !!(b && icsFor(b.ref))
 };
 }
 

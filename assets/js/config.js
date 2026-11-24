@@ -14,7 +14,17 @@ window.BRAVR_CONFIG = {
 
   // Member and community codes that halve the pilot price (not case-sensitive), e.g. ["TEAMBRAVR", "GYMNAME"].
   // Leave the list empty and any code someone types counts.
-  DISCOUNT_CODES: []
+  DISCOUNT_CODES: ["UNITY50", "FRIENDS50"],
+
+  // Launch event for the "Add launch event to calendar" button (a downloadable .ics file).
+  // Leave start empty to hide the button. Times with the Amsterdam offset: +01:00 in winter.
+  LAUNCH_EVENT: {
+    title: "BRAVR launch event",
+    start: "2027-01-09T18:00:00+01:00",            // e.g. "2027-01-09T18:00:00+01:00"
+    end: "2027-01-09T20:00:00+01:00",              // e.g. "2027-01-09T20:00:00+01:00"
+    location: "Central Amsterdam (exact address by email)",
+    description: "Your place at the BRAVR Amsterdam pilot launch event."
+  }
 
   // Prices (High Flyer €200, High Performer €350) and the €10 deposit are set in assets/js/page.js (search PRICE and DEPOSIT).
 };

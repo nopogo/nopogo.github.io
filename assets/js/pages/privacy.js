@@ -1,6 +1,8 @@
 /* BRAVR Privacy page. Generated from the design board; edit the board, not this file. */
 (function () {
 'use strict';
+// registered address, stored encoded so it isn't plain text in the page source (stops simple scrapers, not determined ones)
+const regAddr = () => { try { return atob('bWFkcmV0c21BIENCIDM2MDEgLDA0IG5hYWx6c2VuaWVNIGdpbmVWIHJldHNlZW1lZ3J1Qg==').split('').reverse().join(''); } catch (e) { return ''; } };
 class Component extends DCLogic {
 
 langVals() {
@@ -22,7 +24,7 @@ return v;
 }
 
 renderVals() {
-return { ...this.langVals() };
+return { ...this.langVals(), regAddr: regAddr() };
 }
 }
 function start() { window.DCLite.mount(document.getElementById('page-tpl'), Component, {}, document.getElementById('app'), window.I18N.translateTree); }

@@ -46,6 +46,7 @@ Prices are High Flyer €200 and High Performer €350. A member or community co
    - enable **iDEAL** and cards under Settings → Payment methods.
 3. Put the link in `STRIPE_PAYMENT_LINK` in `config.js`. Test first with a test-mode link (`https://buy.stripe.com/test_...`) and card `4242 4242 4242 4242`.
 4. Codes: list the member and community codes that halve the price in `DISCOUNT_CODES` in `config.js`. With an empty list, any code typed counts. The code is saved in the Sheet (`discountCode`, `codeApplied`) so you can check it at the first session.
+5. Launch event: once the date is set, fill in `LAUNCH_EVENT.start` and `end` in `config.js` (for example `"2027-01-09T18:00:00+01:00"`). That shows an "Add launch event to calendar" button on the confirmation and thank-you pages, which downloads a `.ics` file with the booking reference. With `start` empty, the button stays hidden.
 
 What the page sends to Stripe: `prefilled_email`, `client_reference_id` (the booking reference, same as `signupId` in the Sheet) and `locale`.
 
@@ -59,11 +60,11 @@ The Sheet's `paid` column starts as `pending`. Mark it `yes` after checking the 
 - If the same English needs two different Dutch versions, give its element `data-i18n="some-name"` and add `"#some-name": "…"` to the Dutch list.
 - Prices (€200 High Flyer, €350 High Performer, €10 deposit) and the seven sample "Full" slots from the design are in `assets/js/page.js` (search `PRICE`, `DEPOSIT` and `baseFull`).
 - The checkout also asks year of birth, gender and how people heard about the pilot (`yearBorn`, `gender`, `heardFrom` in the Sheet).
+- One discount code field halves the price. People without a code can tick "No code? Send me one to share" (`requestCode` = yes in the Sheet): send them a code by hand.
 
 ### Useful links
 - Dutch: `https://nopogo.github.io/?lang=nl` (the NL/EN button remembers the choice)
-- Member code filled in: `https://nopogo.github.io/?code=GYMNAME10#checkout`
-- Community code filled in: `https://nopogo.github.io/?ccode=TEAM10#checkout`
+- Discount code filled in: `https://nopogo.github.io/?code=TEAMBRAVR#checkout` (older `?ccode=` links still work)
 - UTM parameters (`?utm_source=instagram&utm_campaign=pilot`) are saved with each booking.
 
 ## Run locally

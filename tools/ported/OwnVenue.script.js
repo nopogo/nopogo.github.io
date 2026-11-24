@@ -265,10 +265,13 @@ const pill = (on) => 'flex: 1 1 auto; text-align: center; border: 0; border-radi
 const set = (o) => this.setState(o);
 
 const PRICE = { single: 200, double: 350 };
+const money = (n) => (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '');
 const DEPOSIT = 10;
 const depFor = () => DEPOSIT; // fixed deposit, whichever workout
 const workoutOpts = [['single', 'High Flyer', '30 min', 'One focused workout per session.', PRICE.single], ['double', 'High Performer', '60 min', 'Two workouts per session, plus a data review with your coach.', PRICE.double]].map(([v, t, m, d, pr]) => { const on = len === v; return {
-title: t, time: m, desc: d, price: pr, deposit: depFor(pr), due: pr - depFor(pr), pressed: on ? 'true' : 'false', pick: () => set({ len: v }),
+title: t, time: m, desc: d, price: pr, deposit: depFor(pr), due: pr - depFor(pr), plan: v === 'double' ? '4 weeks, 8 sessions' : '4 weeks, 4 sessions',
+per: money(pr / (v === 'double' ? 8 : 4)), half: money(pr / 2), perHalf: money(pr / 2 / (v === 'double' ? 8 : 4)), disc: !!S.chipOpen,
+oldStyle: 'transition: color 250ms ease; ' + (S.chipOpen ? 'text-decoration: line-through; color: #6B7C8C;' : 'color: #F6FBFF; font-weight: 600;'), pressed: on ? 'true' : 'false', pick: () => set({ len: v }),
 style: 'width: 100%; display: flex; gap: 16px; align-items: flex-start; text-align: left; font: inherit; color: inherit; cursor: pointer; box-sizing: border-box; padding: 22px 22px 22px 20px; border-radius: 20px; ' + (on ? 'background: rgba(4, 193, 226, 0.08); border: 1px solid #04C1E2; box-shadow: 0 0 0 1px #04C1E2 inset;' : 'background: #0A1C2C; border: 1px solid #17304A;'),
 dot: 'flex: none; width: 22px; height: 22px; margin-top: 6px; border-radius: 999px; box-sizing: border-box; transition: background 200ms ease, border-color 200ms ease; ' + (on ? 'border: 2px solid #04C1E2; background: #04C1E2; box-shadow: inset 0 0 0 4px #0A1C2C;' : 'border: 2px solid rgba(246, 251, 255, 0.35); background: transparent;')
 }; });
@@ -336,7 +339,7 @@ const setF = (k, v) => this.setState({ f: Object.assign({}, (this.state && this.
 const field = (k) => (e) => setF(k, e.target.value);
 const basePrice = isDouble ? PRICE.double : PRICE.single;
 const deposit = depFor(basePrice);
-const codeIn = ((F.code || '').trim() || (F.ccode || '').trim());
+const codeIn = (F.code || '').trim();
 // codes the page accepts: BRAVR_CONFIG.DISCOUNT_CODES on the live site; on this board any code counts
 const codeList = ((typeof window !== 'undefined' && window.BRAVR_CONFIG && window.BRAVR_CONFIG.DISCOUNT_CODES) || []).map((c) => String(c).trim().toUpperCase());
 const codeOk = !!codeIn && (!codeList.length || codeList.includes(codeIn.toUpperCase()));
@@ -349,6 +352,7 @@ if (!F.year) missing.push('your year of birth');
 if (!F.gender) missing.push('a gender option');
 if (!F.health) missing.push('the health check');
 if (!F.meds) missing.push('the medication question');
+if (!F.terms) missing.push('the pilot terms');
 if (!F.consent) missing.push('your consent');
 const pay = F.pay || 'ideal';
 const payOpts = [['ideal', 'iDEAL'], ['card', 'Card']].map(([v, l]) => ({ label: l, pressed: pay === v, style: pill(pay === v), pick: () => setF('pay', v) }));
@@ -398,7 +402,7 @@ const qStatic = qPrev > 0 || hiwReduce;
 const qdot = (i) => 'width: ' + (i === qActive && qOn ? '28px' : '8px') + '; height: 8px; border-radius: 999px; transition: width 400ms ease, background 400ms ease; background: ' + (i === qActive && qOn ? '#04C1E2' : 'rgba(246, 251, 255, 0.25)');
 const rvAll = !!this.props.textRevealed || hiwReduce;
 const rvSet = S.rv || {};
-const rv = (g, i, base) => (base || '') + (rvAll ? '' : 'transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) ' + (i * 100) + 'ms, transform 700ms cubic-bezier(0.16, 1, 0.3, 1) ' + (i * 100) + 'ms; ' + (rvSet[g] ? 'opacity: 1; transform: none;' : 'opacity: 0; transform: translateY(40px);'));
+const rv = (g, i, base) => (base || '') + (rvAll ? '' : 'transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) ' + (i * 100) + 'ms, transform 700ms cubic-bezier(0.16, 1, 0.3, 1) ' + (i * 100) + 'ms; ' + (rvSet[g] ? 'opacity: ' + (/opacity: 0\.45/.test(base || '') ? '0.45' : '1') + '; transform: none;' : 'opacity: 0; transform: translateY(40px);'));
 const cardsAll = !!this.props.cardsRevealed;
 const cardsIn = S.cardsIn || [false, false, false];
 const cardAnim = (i, delay) => {
@@ -492,7 +496,8 @@ fCcode: F.ccode || '', onCcode: field('ccode'),
 codeOff: !!(F.ccode || '').trim(), ccodeOff: !!(F.code || '').trim(),
 codeLab: 'display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #A9BCCD; transition: opacity 250ms ease; opacity: ' + ((F.ccode || '').trim() ? 0.4 : 1) + ';',
 ccodeLab: 'display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #A9BCCD; transition: opacity 250ms ease; opacity: ' + ((F.code || '').trim() ? 0.4 : 1) + ';',
-codeNote: codeIn && !codeOk ? 'We don\'t recognise that code. Check it, or book at the full price.' : (F.code || '').trim() ? 'Member code applied: 50% off. Clear it to use a community code instead.' : (F.ccode || '').trim() ? 'Community code applied: 50% off. Clear it to use a member code instead.' : 'One code per booking: member or community, not both.',
+codeNote: codeIn && !codeOk ? 'We don\'t recognise that code. Check it, or book at the full price.' : codeIn ? 'Discount code applied: 50% off.' : F.reqCode ? 'We\'ll email you a code to share. Your discount activates once someone else books with it.' : 'One code per booking.',
+fReqCode: !!F.reqCode, toggleReqCode: () => setF('reqCode', !F.reqCode),
 rvRef6: (el) => { this._rvEls = this._rvEls || []; this._rvEls[6] = el; }, rv6h: rv(6, 1, 'flex: 1 1 240px; '),
 rv5s: rv(5, 2),
 rvRef5: (el) => { this._rvEls = this._rvEls || []; this._rvEls[5] = el; }, rv5h: rv(5, 1, ''),
@@ -500,7 +505,10 @@ rv5e: rv(5, 0),
 rv4s: rv(4, 2),
 rvRef4: (el) => { this._rvEls = this._rvEls || []; this._rvEls[4] = el; }, rv4h: rv(4, 1, ''),
 rv4e: rv(4, 0),
-qb0: qBeat(0), qb1: qBeat(1), qq: rv(3, 12, ''), pfQ: rv(8, 10, ''),
+qb0: qBeat(0), qb1: qBeat(1), qq: rv(3, 12, ''),
+rvRef9: (el) => { this._rvEls = this._rvEls || []; this._rvEls[9] = el; },
+br0: rv(9, 0, 'line-height: 2; opacity: 0.45; margin: 0; '),
+br1: rv(9, 7, "font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; font-size: clamp(22px, 5.2vw, 38px); line-height: 1.3; letter-spacing: 0.12em; color: #F86C73; text-wrap: balance; margin: 0.5em 0 0; "),
 rv3s: rv(3, 16, 'display: flex; flex-wrap: wrap; gap: 32px clamp(32px, 5vw, 64px); align-items: center; '),
 qSel0: qActive === 0 ? 'true' : 'false', qSel1: qActive === 1 ? 'true' : 'false', qSel2: qActive === 2 ? 'true' : 'false',
 qPick0: () => this.qGo(0), qPick1: () => this.qGo(1), qPick2: () => this.qGo(2),
@@ -541,10 +549,10 @@ genderOpts: [['', 'Choose one'], ['man', 'Man'], ['woman', 'Woman'], ['non-binar
 onYear: field('year'), onGender: field('gender'), fHeard: F.heard || '', onHeard: field('heard'),
 fName: F.name || '', fEmail: F.email || '', fPhone: F.phone || '', fTrain: F.train || '', fArea: F.area || '', fCode: F.code || '',
 onName: field('name'), onEmail: field('email'), onPhone: field('phone'), onTrain: field('train'), onArea: field('area'), onCode: field('code'),
-fHealth: !!F.health, fConsent: !!F.consent,
-toggleHealth: () => setF('health', !F.health), toggleConsent: () => setF('consent', !F.consent),
+fHealth: !!F.health, fConsent: !!F.consent, fTerms: !!F.terms,
+toggleHealth: () => setF('health', !F.health), toggleConsent: () => setF('consent', !F.consent), toggleTerms: () => setF('terms', !F.terms),
 payOpts, medOpts, payLabel: pay === 'ideal' ? 'iDEAL' : 'card',
-bookingLines, firstText, confirmed,
+bookingLines, firstText, confirmed, icsHref: icsFor(S.ref), hasIcs: !!icsFor(S.ref),
 showNeedSlot: !complete && !confirmed, showCheckout: complete && !confirmed,
 showErr: !!S.tried && missing.length > 0, errText: 'Still needed: ' + missing.join(', ') + '.',
 submitBooking, bookingRef: S.ref || '', editBooking: () => this.setState({ confirmed: false })

@@ -20,7 +20,7 @@ const { chromium, devices } = require('playwright');
     const summary = async () => (await p.locator('aside[aria-label="Booking summary"]').innerText()).replace(/\s+/g, ' ').replace(/.*Pilot price/, 'Pilot price').replace(/Change.*/, '');
     console.log('no code :', await summary());
     await p.locator('form input[type=text]').filter({ has: p.locator('xpath=.') }).nth(0);
-    const member = p.locator('label:has-text("Member code") input'); await member.fill('TEAMBRAVR'); await member.blur(); await p.waitForTimeout(200);
+    const member = p.locator('label:has-text("Discount code") input'); await member.fill('TEAMBRAVR'); await member.blur(); await p.waitForTimeout(200);
     console.log('code    :', await summary());
     console.log('note    :', await p.locator('form p[aria-live=polite]').innerText());
     console.log('button  :', await p.locator('form button[type=submit]').innerText());
