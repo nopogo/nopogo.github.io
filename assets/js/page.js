@@ -74,6 +74,8 @@ let cards = null;
 for (const en of entries) {
 const gi = (this._rvEls || []).indexOf(en.target);
 if (gi >= 0) {
+// the bridge lines (group 9) reveal the moment they touch the screen, or at once if a fast scroll skipped past them
+if (gi === 9) { const rt = en.target.getBoundingClientRect(); if (rt.bottom < 0) this._revealBridge(true); else if (rt.top < (window.innerHeight || 800) && rt.bottom > 0) this._revealBridge(false); continue; }
 if (en.isIntersecting && en.intersectionRatio >= 0.15 && !(this.state && this.state.rv && this.state.rv[gi])) this.setState({ rv: Object.assign({}, (this.state && this.state.rv) || {}, { [gi]: true }) });
 continue;
 }
@@ -94,6 +96,17 @@ cards[i] = en.isIntersecting && en.intersectionRatio >= 0.2;
 if (cards) this.setState({ cardsIn: cards });
 }, { threshold: [0, 0.15, 0.2, 0.4] });
 [this.hiwEl, this.quotesEl, this.card0, this.card1, this.card2].concat(this._rvEls || []).forEach((el) => { if (el) this._io.observe(el); });
+// bridge lines: fast scrollers get them already shown (no fade to miss); slower scrollers see the fade as the lines enter
+this._revealBridge = (instant) => { const c = this.state || {}; const fast = !!instant || (this._bV || 0) > 900; if (c.rv && c.rv[9] && (c.bridgeInstant || !fast)) return; this.setState({ rv: Object.assign({}, c.rv || {}, { 9: true }), bridgeInstant: fast }); };
+this._onBridgeScroll = () => {
+const t = performance.now(), y = window.scrollY || 0;
+if (this._bT != null && t > this._bT) this._bV = 0.5 * (this._bV || 0) + 0.5 * Math.abs(y - this._bY) / (t - this._bT) * 1000;
+this._bY = y; this._bT = t;
+const el = this._rvEls && this._rvEls[9]; if (!el || (this.state && this.state.bridgeInstant)) return;
+const top = el.getBoundingClientRect().top, vh = window.innerHeight || 800;
+if (top < 0 || ((this._bV || 0) > 900 && top < vh * 1.75)) this._revealBridge(true); else if (top < vh) this._revealBridge(false);
+};
+window.addEventListener('scroll', this._onBridgeScroll, { passive: true });
 this._qsentVis = this._qsentVis || [];
 this._qio = new IntersectionObserver((entries) => {
 for (const en of entries) { const i = (this._qsent || []).indexOf(en.target); if (i >= 0) this._qsentVis[i] = en.isIntersecting; }
@@ -130,7 +143,7 @@ window.removeEventListener('scroll', this._onPin);
 if (this._pio) this._pio.disconnect();
 clearInterval(this._qTimer);
 clearInterval(this._hgTimer);
-if (this._io) this._io.disconnect();
+if (this._io) this._io.disconnect(); if (this._onBridgeScroll) window.removeEventListener('scroll', this._onBridgeScroll);
 if (this._qio) this._qio.disconnect();
 window.removeEventListener('scroll', this._onGraphScroll, { capture: true });
 window.removeEventListener('resize', this._onGraphScroll);
@@ -466,6 +479,8 @@ const qdot = (i) => 'width: ' + (i === qActive && qOn ? '28px' : '8px') + '; hei
 const rvAll = !!this.props.textRevealed || hiwReduce;
 const rvSet = S.rv || {};
 const rv = (g, i, base) => (base || '') + (rvAll ? '' : 'transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) ' + (i * 100) + 'ms, transform 700ms cubic-bezier(0.16, 1, 0.3, 1) ' + (i * 100) + 'ms; ' + (rvSet[g] ? 'opacity: ' + (/opacity: 0\.45/.test(base || '') ? '0.45' : '1') + '; transform: none;' : 'opacity: 0; transform: translateY(40px);'));
+// quick reveal for the bridge lines: short fade and a small lift, so fast scrollers still read them before the next section
+const rvFast = (g, delay, base, op) => (base || '') + (rvAll ? 'opacity: ' + (op || 1) + ';' : S.bridgeInstant ? 'transition: none; ' + (rvSet[g] ? 'opacity: ' + (op || 1) + '; transform: none;' : 'opacity: 0;') : 'transition: opacity 450ms cubic-bezier(0.16, 1, 0.3, 1) ' + delay + 'ms, transform 450ms cubic-bezier(0.16, 1, 0.3, 1) ' + delay + 'ms; ' + (rvSet[g] ? 'opacity: ' + (op || 1) + '; transform: none;' : 'opacity: 0; transform: translateY(12px);'));
 const cardsAll = !!this.props.cardsRevealed;
 const cardsIn = S.cardsIn || [false, false, false];
 const cardAnim = (i, delay) => {
@@ -570,8 +585,8 @@ rvRef4: (el) => { this._rvEls = this._rvEls || []; this._rvEls[4] = el; }, rv4h:
 rv4e: rv(4, 0),
 qb0: qBeat(0), qb1: qBeat(1), qq: rv(3, 12, ''),
 rvRef9: (el) => { this._rvEls = this._rvEls || []; this._rvEls[9] = el; },
-br0: rv(9, 0, 'line-height: 2; opacity: 0.45; margin: 0; '),
-br1: rv(9, 7, "font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; font-size: clamp(22px, 5.2vw, 38px); line-height: 1.3; letter-spacing: 0.12em; color: #F86C73; text-wrap: balance; margin: 0.5em 0 0; "),
+br0: rvFast(9, 0, 'line-height: 2; margin: 0; ', 0.45),
+br1: rvFast(9, 180, "font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; font-size: clamp(22px, 5.2vw, 38px); line-height: 1.3; letter-spacing: 0.12em; color: #F86C73; text-wrap: balance; margin: 0.5em 0 0; "),
 rv3s: rv(3, 16, 'display: flex; flex-wrap: wrap; gap: 32px clamp(32px, 5vw, 64px); align-items: center; '),
 qSel0: qActive === 0 ? 'true' : 'false', qSel1: qActive === 1 ? 'true' : 'false', qSel2: qActive === 2 ? 'true' : 'false',
 qPick0: () => this.qGo(0), qPick1: () => this.qGo(1), qPick2: () => this.qGo(2),
