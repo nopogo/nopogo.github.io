@@ -1,0 +1,12 @@
+{
+  "name": "bravr-amsterdam",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build-dist.mjs",
+    "deploy": "node tools/build-dist.mjs && cf deploy ./dist"
+  },
+  "devDependencies": {
+    "cf": "^1.0.0-rc.6"
+  }
+}
