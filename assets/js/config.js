@@ -20,8 +20,8 @@ window.BRAVR_CONFIG = {
   // Leave start empty to hide the button. Times with the Amsterdam offset: +01:00 in winter.
   LAUNCH_EVENT: {
     title: "BRAVR launch event",
-    start: "2027-01-09T18:00:00+01:00",            // e.g. "2027-01-09T18:00:00+01:00"
-    end: "2027-01-09T20:00:00+01:00",              // e.g. "2027-01-09T20:00:00+01:00"
+    start: "2027-01-21T18:00:00+01:00",            // e.g. "2027-01-09T18:00:00+01:00"
+    end: "2027-01-21T20:00:00+01:00",              // e.g. "2027-01-09T20:00:00+01:00"
     location: "Central Amsterdam (exact address by email)",
     description: "Your place at the BRAVR Amsterdam pilot launch event."
   }

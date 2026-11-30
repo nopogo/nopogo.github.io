@@ -26,7 +26,7 @@ BLOB = {
  '6714c891b53c38be619c82a06a47e67f':'assets/img/team/egi-cuijten-niks.jpg',
  'e0285d4631daba34e1f663117f40209f':'assets/img/team/you.jpg',
  'd47d12db54a1016534c4906886b93e58':'assets/img/graph-1.png',
- '2b9fad82dd18025f625ca716620c3f72':'assets/docs/bravr-literature-review.pdf',
+ '5b5ea5b6132989a2da73c7de995fbd36':'assets/docs/bravr-literature-review.pdf',
 }
 GRAIN = 'da2da537b2a99bc3085fbf6c9232a065'
 def blobs(s):

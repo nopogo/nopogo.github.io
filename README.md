@@ -42,7 +42,7 @@ Prices are High Flyer €200 and High Performer €350. A member or community co
 1. Product "Pilot deposit", one-time price **€10**.
 2. A Payment Link for it:
    - leave **Allow promotion codes** off: the code halves the pilot price, which is settled at the first session, not the deposit;
-   - **After payment → redirect** to `https://bravr.io/thanks` (the thank-you page shows the booking reference, sessions, deposit and amount due). `https://bravr.io/?paid=1` also still works and shows the confirmation inside the pilot page;
+   - **After payment → redirect** to `https://nopogo.github.io/thanks.html` (the thank-you page shows the booking reference, sessions, deposit and amount due). `https://nopogo.github.io/?paid=1` also still works and shows the confirmation inside the pilot page;
    - enable **iDEAL** and cards under Settings → Payment methods.
 3. Put the link in `STRIPE_PAYMENT_LINK` in `config.js`. Test first with a test-mode link (`https://buy.stripe.com/test_...`) and card `4242 4242 4242 4242`.
 4. Codes: list the member and community codes that halve the price in `DISCOUNT_CODES` in `config.js`. With an empty list, any code typed counts. The code is saved in the Sheet (`discountCode`, `codeApplied`) so you can check it at the first session.
@@ -63,8 +63,8 @@ The Sheet's `paid` column starts as `pending`. Mark it `yes` after checking the 
 - One discount code field halves the price. People without a code can tick "No code? Send me one to share" (`requestCode` = yes in the Sheet): send them a code by hand.
 
 ### Useful links
-- Dutch: `https://bravr.io/?lang=nl` (the NL/EN button remembers the choice)
-- Discount code filled in: `https://bravr.io/?code=TEAMBRAVR#checkout` (older `?ccode=` links still work)
+- Dutch: `https://nopogo.github.io/?lang=nl` (the NL/EN button remembers the choice)
+- Discount code filled in: `https://nopogo.github.io/?code=TEAMBRAVR#checkout` (older `?ccode=` links still work)
 - UTM parameters (`?utm_source=instagram&utm_campaign=pilot`) are saved with each booking.
 
 ## Run locally

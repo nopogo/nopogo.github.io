@@ -23,10 +23,9 @@ const FREE_STATUSES = ['cancelled', 'canceled', 'refunded', 'no', 'clash'];
 const COLUMNS = [
   'submittedAt', 'signupId', 'intent', 'paid',
   'name', 'email', 'phone', 'train',
-  'yearBorn', 'gender', 'heardFrom',
-  'slotPlain', 'length', 'pattern', 'slots', 'firstSession', 'startWeek', 'slotKeys',
+  'yearBorn', 'gender', 'heardFrom', 'comingUp',
+  'launchEvent', 'highFlyer', 'highPerformer', 'decideAtEvent',
   'listPrice', 'price', 'deposit', 'dueAtFirstSession', 'payMethod',
-  'codeType', 'codeApplied', 'discountCode', 'requestCode', 'memberCode', 'communityCode',
   'health', 'meds', 'consent', 'termsAccepted', 'termsVersion',
   'lang', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
   'referrer', 'page'

@@ -16,6 +16,8 @@ BLOB = {
  '57452a94fadd53b07732c3029bf720be': 'assets/img/hero-stage.jpg',
  '6f8812930fb7ab237257eceea453fe74': 'assets/img/hero-golf.jpg',
  '68d69550a0f6c988413cde81f6419d56': 'assets/img/hero-wraps.jpg',
+ 'cd14cf07a6f5a4d5d692760b39ef1a51': 'assets/img/hero-interview.jpg',
+ 'ee860929c7cd93815f423f2392598f46': 'assets/img/hero-boiling.jpg',
  'bc85dd6290ea04ecc907c5519c4faf13': 'assets/img/hero-climb.jpg',
  '501864b8a0b60980cc37f6bf05f439d7': 'assets/video/stressed-steady.mp4',
  '1a3728c0d78fac8b74d412d3ed599ded': 'assets/img/stressed-steady-poster.jpg',
@@ -25,6 +27,9 @@ BLOB = {
  '8288e0ccff4899dc8a9a9e454224d7e3': 'assets/img/police-pilot.jpg',
  '1e3885b6a27372f31a84b76d81b9b206': 'assets/img/police-pilot-2.jpg',
  'c86d5033c753a0024f7e66dc01363f7e': 'assets/img/police-pilot-3.jpg',
+ 'b40082a8dd351894c31118eb32ffd8a0': 'assets/img/microlab-1.jpg',
+ 'd746ed08a6e669ec027aaf4330031ddf': 'assets/img/police-pilot-2.jpg',
+ '348153e0d2895ac27d700328728c8038': 'assets/img/microlab-2.jpg',
  '4c9b28b7c8293bd0a6aeecd6e5df7e28': 'assets/video/teaser.mp4',
  '4163f0132000000882146b9a35919cfe': 'assets/img/hero-disagreement.jpg',
 }
@@ -46,13 +51,14 @@ open(cssp, 'w').write('\n'.join(head) + '\n' + style + '\n')
 
 # --- template: the board markup + site-only bits (slot clash message, spam trap)
 body = blobs(b[b.index('<div class="pg"'):b.index('</x-dc>')].rstrip())
-def after(line_start, insert):
+def after(line_start, insert, optional=False):
     global body
     lines = body.split('\n'); hits = [i for i, l in enumerate(lines) if l.startswith(line_start)]
+    if optional and not hits: return
     assert len(hits) == 1, (line_start[:60], len(hits))
     lines.insert(hits[0] + 1, insert); body = '\n'.join(lines)
 after('<div style="background: #0A1C2C; border: 1px solid #17304A; border-radius: 20px; padding: var(--s-card); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between">',
-      '<sc-if value="{{clashErr}}"><p role="alert" style="flex: 1 1 100%; color: #F86C73; font-weight: 600">Someone just booked that slot. Nothing was charged. Pick another time and you are back on track.</p></sc-if>')
+      '<sc-if value="{{clashErr}}"><p role="alert" style="flex: 1 1 100%; color: #F86C73; font-weight: 600">Someone just booked that slot. Nothing was charged. Pick another time and you are back on track.</p></sc-if>', optional=True)
 after('<form onSubmit="{{submitBooking}}"',
       '<div aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" value="{{fWebsite}}" onChange="{{onWebsite}}"></label></div>')
 ip = R + '/index.html'; s = open(ip).read()

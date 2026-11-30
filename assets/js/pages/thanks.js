@@ -5,7 +5,7 @@
 const launchEvent = () => {
 const cfg = typeof window !== 'undefined' && window.BRAVR_CONFIG;
 if (cfg) return cfg.LAUNCH_EVENT || {};
-return { title: 'BRAVR launch event', start: '2027-01-09T18:00:00+01:00', end: '2027-01-09T20:00:00+01:00', location: 'Central Amsterdam (exact address by email)', description: 'Your place at the BRAVR Amsterdam pilot launch event.' };
+return { title: 'BRAVR launch event', start: '2027-01-21T19:00:00+01:00', end: '2027-01-21T21:30:00+01:00', location: 'Central Amsterdam (exact address by email)', description: 'Your place at the BRAVR Amsterdam pilot launch event.' };
 };
 const icsFor = (ref) => {
 const ev = launchEvent();
@@ -49,10 +49,10 @@ if (b) this.setState({ booking: b });
 thanksVals() {
 const S = this.state || {};
 const sample = !window.I18N;
-const b = S.booking || (sample ? { ref: 'BRV-7KQ2MX', lines: [{ label: 'Session', value: 'High Performer · 60 min × 4' }, { label: 'Weekly slots', value: 'Wednesdays at 18:15 & 19:00, 20 Jan to 10 Feb' }], firstText: 'Wed 20 Jan at 18:15', due: 340, deposit: 10 } : null);
+const b = S.booking || (sample ? { ref: 'BRV-7KQ2MX', lines: [{ label: 'Launch event', value: 'Thu 21 Jan 2027, evening' }, { label: 'Clinic', value: 'High Performer · early bird' }, { label: 'Clinic dates', value: '25 Jan to 20 Feb 2027' }], firstText: 'Thursday 21 January 2027, evening', due: 165, deposit: 10 } : null);
 return {
 tHas: !!b, tNone: !b,
-tRef: b ? b.ref : '', tLines: b ? (b.lines || []) : [], tFirst: b ? (b.firstText || '') : '', tDue: b ? b.due : '', tDep: b ? (b.deposit != null ? b.deposit : 10) : '',
+tRef: b ? b.ref : '', tLines: b ? (b.lines || []) : [], tFirst: b ? (b.firstText || '') : '', tDue: b ? b.due : '', tHasDue: !!(b && Number(b.due) > 0), tDep: b ? (b.deposit != null ? b.deposit : 10) : '',
 tIcsHref: b ? icsFor(b.ref) : '', tIcs: !!(b && icsFor(b.ref))
 };
 }

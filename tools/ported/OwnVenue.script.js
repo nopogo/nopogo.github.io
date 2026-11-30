@@ -25,7 +25,7 @@ const c = this.state || {};
 if (!c.quotesOn || document.hidden || (this.props.quotePreview ?? 0) > 0) return;
 if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 this._qEl += 500;
-if (this._qEl >= 7000) { this._qEl = 0; const i = c.qIdx || 0; this.setState({ qIdx: (i + 1) % 3, qLast: i }); }
+if (this._qEl >= 7000) { this._qEl = 0; const i = c.qIdx || 0; this.setState({ qIdx: (i + 1) % 5, qLast: i }); }
 }, 500);
 this._hgEl = 0;
 this._hgTimer = setInterval(() => {
@@ -42,7 +42,7 @@ for (const en of entries) {
 const gi = (this._rvEls || []).indexOf(en.target);
 if (gi >= 0) {
 // the bridge lines (group 9) reveal the moment they touch the screen, or at once if a fast scroll skipped past them
-if (gi === 9) { const rt = en.target.getBoundingClientRect(); if (rt.bottom < 0) this._revealBridge(true); else if (rt.top < (window.innerHeight || 800) && rt.bottom > 0) this._revealBridge(false); continue; }
+if (gi === 9 || gi === 10) { const rt = en.target.getBoundingClientRect(); if (rt.bottom < 0) this._revealBridge(gi, true); else if (rt.top < (window.innerHeight || 800) && rt.bottom > 0) this._revealBridge(gi, false); continue; }
 if (en.isIntersecting && en.intersectionRatio >= 0.15 && !(this.state && this.state.rv && this.state.rv[gi])) this.setState({ rv: Object.assign({}, (this.state && this.state.rv) || {}, { [gi]: true }) });
 continue;
 }
@@ -64,14 +64,17 @@ if (cards) this.setState({ cardsIn: cards });
 }, { threshold: [0, 0.15, 0.2, 0.4] });
 [this.hiwEl, this.quotesEl, this.card0, this.card1, this.card2].concat(this._rvEls || []).forEach((el) => { if (el) this._io.observe(el); });
 // bridge lines: fast scrollers get them already shown (no fade to miss); slower scrollers see the fade as the lines enter
-this._revealBridge = (instant) => { const c = this.state || {}; const fast = !!instant || (this._bV || 0) > 900; if (c.rv && c.rv[9] && (c.bridgeInstant || !fast)) return; this.setState({ rv: Object.assign({}, c.rv || {}, { 9: true }), bridgeInstant: fast }); };
+this._revealBridge = (g, instant) => { const c = this.state || {}; const fast = !!instant || (this._bV || 0) > 900; const bi = c.bInst || {}; if (c.rv && c.rv[g] && (bi[g] || !fast)) return; this.setState({ rv: Object.assign({}, c.rv || {}, { [g]: true }), bInst: Object.assign({}, bi, { [g]: fast }) }); };
 this._onBridgeScroll = () => {
 const t = performance.now(), y = window.scrollY || 0;
 if (this._bT != null && t > this._bT) this._bV = 0.5 * (this._bV || 0) + 0.5 * Math.abs(y - this._bY) / (t - this._bT) * 1000;
 this._bY = y; this._bT = t;
-const el = this._rvEls && this._rvEls[9]; if (!el || (this.state && this.state.bridgeInstant)) return;
-const top = el.getBoundingClientRect().top, vh = window.innerHeight || 800;
-if (top < 0 || ((this._bV || 0) > 900 && top < vh * 1.75)) this._revealBridge(true); else if (top < vh) this._revealBridge(false);
+const vh = window.innerHeight || 800;
+for (const g of [9, 10]) {
+const el = this._rvEls && this._rvEls[g]; if (!el || (this.state && this.state.bInst && this.state.bInst[g])) continue;
+const top = el.getBoundingClientRect().top;
+if (top < 0 || ((this._bV || 0) > 900 && top < vh * 1.75)) this._revealBridge(g, true); else if (top < vh) this._revealBridge(g, false);
+}
 };
 window.addEventListener('scroll', this._onBridgeScroll, { passive: true });
 this._qsentVis = this._qsentVis || [];
@@ -161,7 +164,7 @@ this.setState({ qIdx: i, qLast: c.qIdx || 0 });
 tickQuotes() {
 if (!this.qWrap || !this.qStick) return;
 const st = this.pinState(this.qWrap, this.qStick, this._qsentVis, 60, '_qT', 48);
-const idx = st.p < 0.34 ? 0 : (st.p < 0.67 ? 1 : 2);
+const idx = Math.min(4, Math.floor(st.p * 5));
 const cur = this.state || {};
 if (idx !== (cur.qIdx || 0) || st.shift !== (this._qTShift || 0)) { this._qTShift = st.shift; this.setState({ qIdx: idx, qShift: st.shift }); }
 }
@@ -232,7 +235,7 @@ this._graphRaf = requestAnimationFrame(step);
 renderVals() {
 const S = this.state || {};
 const playing = !!S.playing;
-const len = S.len || 'double';
+const len = S.len || ''; // '', 'single', 'double' or 'later' (decide at the launch event)
 const pattern = S.pattern || 'same';
 const startIx = S.start || 0;
 const week = S.week || 1;
@@ -281,12 +284,12 @@ const PRICE = { single: 200, double: 350 };
 const money = (n) => (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '');
 const DEPOSIT = 10;
 const depFor = () => DEPOSIT; // fixed deposit, whichever workout
-const workoutOpts = [['single', 'High Flyer', '30 min', 'One focused workout per session.', PRICE.single], ['double', 'High Performer', '60 min', 'Two workouts per session, plus a data review with your coach.', PRICE.double]].map(([v, t, m, d, pr]) => { const on = len === v; return {
-title: t, time: m, desc: d, price: pr, deposit: depFor(pr), due: pr - depFor(pr), plan: v === 'double' ? '4 weeks, 8 sessions' : '4 weeks, 4 sessions',
-per: money(pr / (v === 'double' ? 8 : 4)), half: money(pr / 2), perHalf: money(pr / 2 / (v === 'double' ? 8 : 4)), disc: !!S.chipOpen,
-oldStyle: 'transition: color 250ms ease; ' + (S.chipOpen ? 'text-decoration: line-through; color: #6B7C8C;' : 'color: #F6FBFF; font-weight: 600;'), pressed: on ? 'true' : 'false', pick: () => set({ len: v }),
-style: 'width: 100%; display: flex; gap: 16px; align-items: flex-start; text-align: left; font: inherit; color: inherit; cursor: pointer; box-sizing: border-box; padding: 22px 22px 22px 20px; border-radius: 20px; ' + (on ? 'background: rgba(4, 193, 226, 0.08); border: 1px solid #04C1E2; box-shadow: 0 0 0 1px #04C1E2 inset;' : 'background: #0A1C2C; border: 1px solid #17304A;'),
-dot: 'flex: none; width: 22px; height: 22px; margin-top: 6px; border-radius: 999px; box-sizing: border-box; transition: background 200ms ease, border-color 200ms ease; ' + (on ? 'border: 2px solid #04C1E2; background: #04C1E2; box-shadow: inset 0 0 0 4px #0A1C2C;' : 'border: 2px solid rgba(246, 251, 255, 0.35); background: transparent;')
+const EARLY = 0.5; // early-bird discount for a programme chosen when reserving
+const workoutOpts = [['single', 'High Flyer', '4 weeks · 4 sessions of 30 min', 'One focused workout per session.', PRICE.single, 4], ['double', 'High Performer', '4 weeks · 8 workouts, 60 min sessions', 'Two workouts per session, plus a data review with your coach.', PRICE.double, 8], ['later', 'Decide at the launch event', 'Try it first', 'Choose your programme on the night. The early-bird price only applies to a programme picked now.', 0, 0]].map(([v, t, pl, d, pr, n]) => { const on = len === v; return {
+title: t, plan: pl, desc: d, price: pr, eb: money(pr * EARLY), per: n ? money(pr * EARLY / n) : '', early: v !== 'later',
+pressed: on ? 'true' : 'false', pick: () => set({ len: v }),
+style: 'width: 100%; height: 100%; display: flex; gap: 14px; align-items: flex-start; text-align: left; font: inherit; color: inherit; cursor: pointer; box-sizing: border-box; padding: 20px 18px 20px 16px; border-radius: 16px; ' + (on ? 'background: rgba(4, 193, 226, 0.08); border: 1px solid #04C1E2; box-shadow: 0 0 0 1px #04C1E2 inset;' : 'background: #03111E; border: 1px solid #23415E;'),
+dot: 'flex: none; width: 22px; height: 22px; margin-top: 4px; border-radius: 999px; box-sizing: border-box; transition: background 200ms ease, border-color 200ms ease; ' + (on ? 'border: 2px solid #04C1E2; background: #04C1E2; box-shadow: inset 0 0 0 4px #0A1C2C;' : 'border: 2px solid rgba(246, 251, 255, 0.35); background: transparent;')
 }; });
 const stepDot = (done) => 'flex: none; width: 38px; height: 38px; border-radius: 999px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; transition: background 400ms ease, color 400ms ease; ' + (done ? 'background: #04C1E2; color: #03111E; border: 1px solid #04C1E2; box-shadow: 0 0 0 4px rgba(4,193,226,0.12);' : 'background: transparent; color: #04C1E2; border: 1px solid rgba(4,193,226,.45);');
 const lengthOpts = [['single', 'High Flyer · 30 min'], ['double', 'High Performer · 60 min']].map(([v, l]) => ({ label: l, pressed: len === v, style: pill(len === v), pick: () => set({ len: v }) }));
@@ -350,13 +353,10 @@ const ctaHint = isSame ? 'Choose a slot first' : 'Choose ' + left + ' more ' + (
 const F = S.f || {};
 const setF = (k, v) => this.setState({ f: Object.assign({}, (this.state && this.state.f) || {}, { [k]: v }) });
 const field = (k) => (e) => setF(k, e.target.value);
+const hasClinic = len === 'single' || len === 'double';
 const basePrice = isDouble ? PRICE.double : PRICE.single;
 const deposit = depFor(basePrice);
-const codeIn = (F.code || '').trim();
-// codes the page accepts: BRAVR_CONFIG.DISCOUNT_CODES on the live site; on this board any code counts
-const codeList = ((typeof window !== 'undefined' && window.BRAVR_CONFIG && window.BRAVR_CONFIG.DISCOUNT_CODES) || []).map((c) => String(c).trim().toUpperCase());
-const codeOk = !!codeIn && (!codeList.length || codeList.includes(codeIn.toUpperCase()));
-const price = codeOk ? Math.round(basePrice / 2) : basePrice;
+const price = hasClinic ? Math.round(basePrice * EARLY * 100) / 100 : 0;
 const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(F.email || '');
 const missing = [];
 if (!(F.name || '').trim()) missing.push('your name');
@@ -364,17 +364,18 @@ if (!emailOk) missing.push('a valid email');
 if (!F.year) missing.push('your year of birth');
 if (!F.gender) missing.push('a gender option');
 if (!F.health) missing.push('the health check');
+if (!len) missing.push('a clinic choice');
 if (!F.meds) missing.push('the medication question');
-if (!F.terms) missing.push('the pilot terms');
+if (!F.terms) missing.push('the terms & conditions');
 if (!F.consent) missing.push('your consent');
 const pay = F.pay || 'ideal';
 const payOpts = [['ideal', 'iDEAL'], ['card', 'Card']].map(([v, l]) => ({ label: l, pressed: pay === v, style: pill(pay === v), pick: () => setF('pay', v) }));
 const medOpts = [['no', 'No'], ['yes', 'Yes'], ['skip', "I'd rather not say"]].map(([v, l]) => ({ label: l, pressed: F.meds === v, style: pill(F.meds === v), pick: () => setF('meds', v) }));
 const confirmed = !!S.confirmed;
-const bookingLines = [{ label: 'Session', value: isDouble ? 'High Performer · 60 min × 4' : 'High Flyer · 30 min × 4' }].concat(
-isSame ? [{ label: isDouble ? 'Weekly slots' : 'Weekly slot', value: sameSel ? slotText : 'Not chosen' }] : picksList.map((p) => ({ label: p.week, value: p.value })));
-let firstText = '';
-{ const f1 = selFor(1); if (f1) firstText = f1.d + ' ' + fmt(dateFor(1, days.indexOf(f1.d))) + ' at ' + f1.ts[0]; }
+const clinicName = len === 'single' ? 'High Flyer' : len === 'double' ? 'High Performer' : len === 'later' ? 'Decide at the launch event' : 'Not chosen yet';
+const bookingLines = [{ label: 'Launch event', value: 'Thu 21 Jan 2027, evening' }, { label: 'Clinic', value: clinicName + (hasClinic ? ' · early bird' : '') }, { label: 'Clinic dates', value: '25 Jan to 20 Feb 2027' }];
+const firstText = 'Thursday 21 January 2027, evening';
+const nextClinic = hasClinic ? 'Clinic: ' + clinicName + ', Monday 25 January to Saturday 20 February 2027. We\'ll book your session times with you. €' + money(price - deposit) + ' is due by your first session.' : 'Clinic: Monday 25 January to Saturday 20 February 2027. Choose your programme at the launch event.';
 const submitBooking = (e) => {
 if (e && e.preventDefault) e.preventDefault();
 if (missing.length) { this.setState({ tried: true }); return; }
@@ -409,7 +410,8 @@ else pos = 'opacity: 0; transform: translateX(60px); pointer-events: none; visib
 return 'grid-area: 1 / 1; ' + t + pos;
 };
 const qBeat = (i) => "color: #F6FBFF; margin: 0; transform-origin: 50% 60%; " + (rvAll ? 'opacity: 0.55;' : 'transition: opacity 1200ms ease ' + (i * 600) + 'ms, transform 1500ms cubic-bezier(0.16, 1, 0.3, 1) ' + (i * 600) + 'ms; ' + (rvSet[3] ? 'opacity: 0.55; transform: none;' : 'opacity: 0; transform: translateY(48px) scale(1.4);'));
-const qPhotoPos = [[1.06, 0, 0], [1.14, -4, 2], [1.1, 3, -2]];
+const qPhotoPos = [[1.06, 0, 0], [1.06, 0, 1], [1.14, -4, 2], [1.06, 0, 1], [1.1, 3, -2]];
+const qPhotoOf = [0, 2, 1, 3, 4];
 const qp = qPhotoPos[qOn ? qActive : 0];
 const qStatic = qPrev > 0 || hiwReduce;
 const qdot = (i) => 'width: ' + (i === qActive && qOn ? '28px' : '8px') + '; height: 8px; border-radius: 999px; transition: width 400ms ease, background 400ms ease; background: ' + (i === qActive && qOn ? '#04C1E2' : 'rgba(246, 251, 255, 0.25)');
@@ -417,7 +419,7 @@ const rvAll = !!this.props.textRevealed || hiwReduce;
 const rvSet = S.rv || {};
 const rv = (g, i, base) => (base || '') + (rvAll ? '' : 'transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) ' + (i * 100) + 'ms, transform 700ms cubic-bezier(0.16, 1, 0.3, 1) ' + (i * 100) + 'ms; ' + (rvSet[g] ? 'opacity: ' + (/opacity: 0\.45/.test(base || '') ? '0.45' : '1') + '; transform: none;' : 'opacity: 0; transform: translateY(40px);'));
 // quick reveal for the bridge lines: short fade and a small lift, so fast scrollers still read them before the next section
-const rvFast = (g, delay, base, op) => (base || '') + (rvAll ? 'opacity: ' + (op || 1) + ';' : S.bridgeInstant ? 'transition: none; ' + (rvSet[g] ? 'opacity: ' + (op || 1) + '; transform: none;' : 'opacity: 0;') : 'transition: opacity 450ms cubic-bezier(0.16, 1, 0.3, 1) ' + delay + 'ms, transform 450ms cubic-bezier(0.16, 1, 0.3, 1) ' + delay + 'ms; ' + (rvSet[g] ? 'opacity: ' + (op || 1) + '; transform: none;' : 'opacity: 0; transform: translateY(12px);'));
+const rvFast = (g, delay, base, op) => (base || '') + (rvAll ? 'opacity: ' + (op || 1) + ';' : (S.bInst && S.bInst[g]) ? 'transition: none; ' + (rvSet[g] ? 'opacity: ' + (op || 1) + '; transform: none;' : 'opacity: 0;') : 'transition: opacity 450ms cubic-bezier(0.16, 1, 0.3, 1) ' + delay + 'ms, transform 450ms cubic-bezier(0.16, 1, 0.3, 1) ' + delay + 'ms; ' + (rvSet[g] ? 'opacity: ' + (op || 1) + '; transform: none;' : 'opacity: 0; transform: translateY(12px);'));
 const cardsAll = !!this.props.cardsRevealed;
 const cardsIn = S.cardsIn || [false, false, false];
 const cardAnim = (i, delay) => {
@@ -448,7 +450,7 @@ const on = i === hgI;
 hgV['hgPick' + i] = () => { this._hgEl = 0; if (i !== ((this.state && this.state.heroIdx) || 0)) { this.setState({ heroIdx: i, heroN: ((this.state && this.state.heroN) || 0) + 1 }); this._hgTabInView(); } };
 hgV['hgSel' + i] = on ? 'true' : 'false';
 hgV['hgHid' + i] = on ? 'false' : 'true';
-hgV['hgImg' + i] = 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: ' + ['27% center', '0% 50%', '50% 30%', '50% 35%', '27% center', '49% 30%'][i] + '; transition: opacity 2400ms cubic-bezier(.45,0,.55,1), transform ' + (on ? '8000ms cubic-bezier(.2,.6,.3,1)' : '2400ms cubic-bezier(.45,0,.55,1)') + '; ' + (on ? 'opacity: 1; transform: scale(1);' : 'opacity: 0; transform: scale(1.06);');
+hgV['hgImg' + i] = 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: ' + ['27% center', '0% 50%', '50% 30%', '90% 40%', '27% center', '50% 30%'][i] + '; ' + (i === 3 ? 'height: 76%; -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); ' : '') + 'transition: opacity 2400ms cubic-bezier(.45,0,.55,1), transform ' + (on ? '8000ms cubic-bezier(.2,.6,.3,1)' : '2400ms cubic-bezier(.45,0,.55,1)') + '; ' + (on ? 'opacity: 1; transform: scale(1);' : 'opacity: 0; transform: scale(1.06);');
 hgV['hgTxt' + i] = 'position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 10px; transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1) ' + (on ? '450ms' : '0ms') + ', transform 700ms cubic-bezier(0.16, 1, 0.3, 1) ' + (on ? '450ms' : '0ms') + '; ' + (on ? 'opacity: 1; transform: none;' : 'opacity: 0; transform: translateY(18px); pointer-events: none;');
 hgV['hgTab' + i] = 'position: relative; overflow: hidden; flex: 1 1 auto; min-height: 44px; padding: 10px 14px; border-radius: 10px; cursor: pointer; font-family: \'Open Sans\', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background 300ms ease, color 300ms ease, border-color 300ms ease; ' + (on ? 'background: rgba(246,251,255,0.14); color: #F6FBFF; border: 1px solid rgba(4,193,226,0.55);' : 'background: rgba(0,0,0,0.38); color: #A9BCCD; border: 1px solid rgba(246,251,255,0.12);');
 hgV['hgProg' + i] = 'position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #04C1E2; transform-origin: left center; ' + (on && !hgReduce ? 'animation: ' + (hgN % 2 ? 'hgProgB' : 'hgProgA') + ' ' + 6000 + 'ms linear both; animation-play-state: ' + (hgPause ? 'paused' : 'running') + ';' : 'transform: scaleX(' + (on ? 1 : 0) + ');');
@@ -487,9 +489,9 @@ setQWrap: (el) => { this.qWrap = el; }, setQStick: (el) => { this.qStick = el; }
 qStickStyle: 'position: sticky; top: 48px; display: flex; flex-direction: column; gap: min(var(--s-intro), 5vh); transition: transform 250ms ease-out; transform: translateY(' + (S.qShift || 0) + 'px)',
 qsentinels: Array.from({ length: 60 }, (_, i) => ({ ref: (el) => { this._qsent = this._qsent || []; this._qsent[i] = el; }, style: 'position: absolute; left: 0; width: 1px; height: 1px; top: ' + (i * 100 / 60) + '%' })),
 qPhotoWrap: 'flex: 1 1 420px; min-width: 0; margin: 0; ' + (qStatic ? 'opacity: 1;' : 'transition: opacity 900ms cubic-bezier(.2,.8,.2,1), transform 900ms cubic-bezier(.2,.8,.2,1); ' + (qOn ? 'opacity: 1; transform: none;' : 'opacity: 0; transform: translateX(40px);')),
-...(() => { const out = {}; const act = qOn ? qActive : 0; [0, 1, 2].forEach((i) => { const on = i === act; const q = on ? qp : [1.04, 0, 0]; out['qPhoto' + i] = 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 55% 45%; ' + (qStatic ? '' : 'transition: opacity 900ms ease, transform 1400ms cubic-bezier(.2,.8,.2,1); ') + 'opacity: ' + (on ? 1 : 0) + '; transform: scale(' + q[0] + ') translate(' + q[1] + '%, ' + q[2] + '%);'; }); return out; })(),
-qdot0: qdot(0), qdot1: qdot(1), qdot2: qdot(2),
-setQuotes: (el) => { this.quotesEl = el; }, quote0: quoteAnim(0), quote1: quoteAnim(1), quote2: quoteAnim(2),
+...(() => { const out = {}; const act = qPhotoOf[qOn ? qActive : 0]; [0, 1, 2, 3, 4].forEach((i) => { const on = i === act; const q = on ? qp : [1.04, 0, 0]; out['qPhoto' + i] = 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 55% 45%; ' + (qStatic ? '' : 'transition: opacity 900ms ease, transform 1400ms cubic-bezier(.2,.8,.2,1); ') + 'opacity: ' + (on ? 1 : 0) + '; transform: scale(' + q[0] + ') translate(' + q[1] + '%, ' + q[2] + '%);'; }); const labOn = (act === 2 || act === 3) ? 1 : 0; [0, 1].forEach((k) => { out['qLab' + k] = "position: absolute; left: 18px; bottom: 16px; font-family: 'Open Sans', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #F6FBFF; " + (qStatic ? '' : 'transition: opacity 900ms ease; ') + 'opacity: ' + (k === labOn ? 1 : 0) + ';'; }); return out; })(),
+qdot0: qdot(0), qdot1: qdot(1), qdot2: qdot(2), qdot3: qdot(3), qdot4: qdot(4),
+setQuotes: (el) => { this.quotesEl = el; }, quote0: quoteAnim(0), quote1: quoteAnim(1), quote2: quoteAnim(2), quote3: quoteAnim(3), quote4: quoteAnim(4),
 rvRef7: (el) => { this._rvEls = this._rvEls || []; this._rvEls[7] = el; }, rv7h: rv(7, 1, ''), rv7e: rv(7, 0),
 rv7s: rv(7, 2, 'flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px; '),
 rvRef8: (el) => { this._rvEls = this._rvEls || []; this._rvEls[8] = el; }, pf0: rv(8, 0, ''), pf1: rv(8, 2, ''), pf2: rv(8, 4, ''), pf3: rv(8, 6, ''), pfC: rv(8, 8, ''),
@@ -511,7 +513,6 @@ fCcode: F.ccode || '', onCcode: field('ccode'),
 codeOff: !!(F.ccode || '').trim(), ccodeOff: !!(F.code || '').trim(),
 codeLab: 'display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #A9BCCD; transition: opacity 250ms ease; opacity: ' + ((F.ccode || '').trim() ? 0.4 : 1) + ';',
 ccodeLab: 'display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #A9BCCD; transition: opacity 250ms ease; opacity: ' + ((F.code || '').trim() ? 0.4 : 1) + ';',
-codeNote: codeIn && !codeOk ? 'We don\'t recognise that code. Check it, or book at the full price.' : codeIn ? 'Discount code applied: 50% off.' : F.reqCode ? 'We\'ll email you a code to share. Your discount activates once someone else books with it.' : 'One code per booking.',
 fReqCode: !!F.reqCode, toggleReqCode: () => setF('reqCode', !F.reqCode),
 rvRef6: (el) => { this._rvEls = this._rvEls || []; this._rvEls[6] = el; }, rv6h: rv(6, 1, 'flex: 1 1 240px; '),
 rv5s: rv(5, 2),
@@ -520,13 +521,16 @@ rv5e: rv(5, 0),
 rv4s: rv(4, 2),
 rvRef4: (el) => { this._rvEls = this._rvEls || []; this._rvEls[4] = el; }, rv4h: rv(4, 1, ''),
 rv4e: rv(4, 0),
-qb0: qBeat(0), qb1: qBeat(1), qq: rv(3, 12, ''),
+qb0: qBeat(0), qb1: qBeat(1), qq: rv(3, 6, ''),
 rvRef9: (el) => { this._rvEls = this._rvEls || []; this._rvEls[9] = el; },
+rvRef10: (el) => { this._rvEls = this._rvEls || []; this._rvEls[10] = el; },
+tn0: rvFast(10, 0, 'line-height: 2; margin: 0; ', 0.45),
+tn1: rvFast(10, 180, "font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; font-size: clamp(22px, 5.2vw, 38px); line-height: 1.3; letter-spacing: 0.12em; color: #F6FBFF; text-wrap: balance; margin: 0.5em 0 0; "),
 br0: rvFast(9, 0, 'line-height: 2; margin: 0; ', 0.45),
 br1: rvFast(9, 180, "font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; font-size: clamp(22px, 5.2vw, 38px); line-height: 1.3; letter-spacing: 0.12em; color: #F86C73; text-wrap: balance; margin: 0.5em 0 0; "),
-rv3s: rv(3, 16, 'display: flex; flex-wrap: wrap; gap: 32px clamp(32px, 5vw, 64px); align-items: center; '),
-qSel0: qActive === 0 ? 'true' : 'false', qSel1: qActive === 1 ? 'true' : 'false', qSel2: qActive === 2 ? 'true' : 'false',
-qPick0: () => this.qGo(0), qPick1: () => this.qGo(1), qPick2: () => this.qGo(2),
+rv3s: rv(3, 10, 'display: flex; flex-wrap: wrap; gap: 32px clamp(32px, 5vw, 64px); align-items: center; '),
+qSel0: qActive === 0 ? 'true' : 'false', qSel1: qActive === 1 ? 'true' : 'false', qSel2: qActive === 2 ? 'true' : 'false', qSel3: qActive === 3 ? 'true' : 'false', qSel4: qActive === 4 ? 'true' : 'false',
+qPick0: () => this.qGo(0), qPick1: () => this.qGo(1), qPick2: () => this.qGo(2), qPick3: () => this.qGo(3), qPick4: () => this.qGo(4),
 rvRef3: (el) => { this._rvEls = this._rvEls || []; this._rvEls[3] = el; }, rv3h: rv(3, 1, ''),
 rv3e: rv(3, 0),
 rv2s: rv(2, 2),
@@ -558,17 +562,17 @@ title: isDouble ? 'High Performer' : 'High Flyer',
 subtitle: isDouble ? '60 minutes a week, four weeks' : '30 minutes a week, four weeks',
 detail: isDouble ? 'Two workouts per session, plus a data review with your coach.' : 'One focused workout per session.',
 slotText, slotColor: sameSel ? '#F6FBFF' : '#A9BCCD', picksList,
-price, basePrice, deposit, codeOk, due: price - deposit, complete, incomplete: !complete, ctaHint,
+price: money(price), basePrice, deposit, hasClinic, due: money(price - deposit), nextClinic, payNote: hasClinic ? 'You\'ll be sent to a secure payment page. The remaining €' + money(price - deposit) + ' is due by your first session.' : 'You\'ll be sent to a secure payment page. Your €' + deposit + ' comes off your clinic price if you sign up.', complete, incomplete: !complete, ctaHint,
 yearOpts: [{ value: '', label: 'Choose a year', sel: !F.year }].concat(Array.from({ length: 2008 - 1940 + 1 }, (_, i) => { const y = String(2008 - i); return { value: y, label: y, sel: F.year === y }; }), [{ value: 'before 1940', label: 'Before 1940', sel: F.year === 'before 1940' }]),
 genderOpts: [['', 'Choose one'], ['man', 'Man'], ['woman', 'Woman'], ['non-binary', 'Non-binary'], ['not listed', 'Not listed'], ['prefer not to say', 'Prefer not to say']].map(([v, l]) => ({ value: v, label: l, sel: (F.gender || '') === v })),
-onYear: field('year'), onGender: field('gender'), fHeard: F.heard || '', onHeard: field('heard'),
+onYear: field('year'), onGender: field('gender'), fHeard: F.heard || '', onHeard: field('heard'), fComing: F.coming || '', onComing: field('coming'),
 fName: F.name || '', fEmail: F.email || '', fPhone: F.phone || '', fTrain: F.train || '', fArea: F.area || '', fCode: F.code || '',
 onName: field('name'), onEmail: field('email'), onPhone: field('phone'), onTrain: field('train'), onArea: field('area'), onCode: field('code'),
 fHealth: !!F.health, fConsent: !!F.consent, fTerms: !!F.terms,
 toggleHealth: () => setF('health', !F.health), toggleConsent: () => setF('consent', !F.consent), toggleTerms: () => setF('terms', !F.terms),
 payOpts, medOpts, payLabel: pay === 'ideal' ? 'iDEAL' : 'card',
 bookingLines, firstText, confirmed, icsHref: icsFor(S.ref), hasIcs: !!icsFor(S.ref),
-showNeedSlot: !complete && !confirmed, showCheckout: complete && !confirmed,
+goYes: () => this.setState({ going: true }), showCheckout: (!!S.going || preview) && !confirmed,
 showErr: !!S.tried && missing.length > 0, errText: 'Still needed: ' + missing.join(', ') + '.',
 submitBooking, bookingRef: S.ref || '', editBooking: () => this.setState({ confirmed: false })
 };
