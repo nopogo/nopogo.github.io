@@ -10,7 +10,7 @@ window.BRAVR_CONFIG = {
   // Use a test-mode link (https://buy.stripe.com/test_...) while testing.
   // Leave it empty for demo mode: bookings still go to the sheet, then the on-page confirmation shows.
   // In Stripe, set "After payment" to redirect to https://bravr.io/thanks
-  STRIPE_PAYMENT_LINK: "https://buy.stripe.com/test_9B68wQ4xZ6FB2rB4QO2Ji02",
+  STRIPE_PAYMENT_LINK: "https://buy.stripe.com/fZu5kF4Vf1Ct3kZ2ulbwk00",
 
   // Member and community codes that halve the pilot price (not case-sensitive), e.g. ["TEAMBRAVR", "GYMNAME"].
   // Leave the list empty and any code someone types counts.
