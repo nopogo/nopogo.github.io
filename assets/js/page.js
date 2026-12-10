@@ -318,7 +318,7 @@ const money = (n) => (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '')
 const DEPOSIT = 10;
 const depFor = () => DEPOSIT; // fixed deposit, whichever workout
 const EARLY = 0.5; // early-bird discount for a programme chosen when reserving
-const workoutOpts = [['single', T('High Flyer'), T('4 weeks · 4 sessions of 30 min'), T('One focused workout per session.'), PRICE.single, 4], ['double', T('High Performer'), T('4 weeks · 8 workouts, 60 min sessions'), T('Two workouts per session, plus a data review with your coach.'), PRICE.double, 8], ['later', T('Decide at the launch event'), T('Try it first'), T('Choose your programme on the night. The early-bird price only applies to a programme picked now.'), 0, 0]].map(([v, t, pl, d, pr, n]) => { const on = len === v; return {
+const workoutOpts = [['single', T('High Flyer'), T('4 weeks · 4 workouts of 30 min'), T('One focused workout per session.'), PRICE.single, 4], ['double', T('High Performer'), T('4 weeks · 8 workouts, 60 min sessions'), T('Two workouts per session, plus a data review with your trainer.'), PRICE.double, 8], ['later', T('Decide at the launch event'), T('Try it first'), T('Choose your programme on the night. The early-bird price only applies to a programme picked now.'), 0, 0]].map(([v, t, pl, d, pr, n]) => { const on = len === v; return {
 title: t, plan: pl, desc: d, price: pr, eb: money(pr * EARLY), per: n ? money(pr * EARLY / n) : '', early: v !== 'later',
 pressed: on ? 'true' : 'false', pick: () => set({ len: v }),
 style: 'width: 100%; height: 100%; display: flex; gap: 14px; align-items: flex-start; text-align: left; font: inherit; color: inherit; cursor: pointer; box-sizing: border-box; padding: 20px 18px 20px 16px; border-radius: 16px; ' + (on ? 'background: rgba(4, 193, 226, 0.08); border: 1px solid #04C1E2; box-shadow: 0 0 0 1px #04C1E2 inset;' : 'background: #03111E; border: 1px solid #23415E;'),
@@ -406,8 +406,8 @@ const payOpts = [['ideal', 'iDEAL'], ['card', T('Card')]].map(([v, l]) => ({ lab
 const medOpts = [['no', T('No')], ['yes', T('Yes')], ['skip', T("I'd rather not say")]].map(([v, l]) => ({ label: l, pressed: F.meds === v, style: pill(F.meds === v), pick: () => setF('meds', v) }));
 const confirmed = !!S.confirmed;
 const clinicName = len === 'single' ? T('High Flyer') : len === 'double' ? T('High Performer') : len === 'later' ? T('Decide at the launch event') : T('Not chosen yet');
-const bookingLines = [{ label: T('Launch event'), value: T('Thu 21 Jan 2027, evening') }, { label: T('Clinic'), value: clinicName + (hasClinic ? T(' · early bird') : '') }, { label: T('Clinic dates'), value: T('25 Jan to 20 Feb 2027') }];
-const firstText = T('Thursday 21 January 2027, evening');
+const bookingLines = [{ label: T('Launch event'), value: T('Thu 21 Jan 2027, 18:00–20:00') }, { label: T('Clinic'), value: clinicName + (hasClinic ? T(' · early bird') : '') }, { label: T('Clinic dates'), value: T('25 Jan to 20 Feb 2027') }];
+const firstText = T('Thursday 21 January 2027, 18:00–20:00');
 const nextClinic = hasClinic ? T('Clinic: ') + clinicName + T(', Monday 25 January to Saturday 20 February 2027. We\'ll book your session times with you. €') + money(price - deposit) + T(' is due by your first session.') : T('Clinic: Monday 25 January to Saturday 20 February 2027. Choose your programme at the launch event.');
 const submitBooking = (e) => {
 if (e && e.preventDefault) e.preventDefault();
@@ -514,7 +514,7 @@ hgV.rvGal = rv(0, 3, 'flex: 1 1 440px; min-width: 0; ');
 hgV.setHgTabs = (el) => { this.hgTabsEl = el; };
 const faqOpen = S.faqOpen || {};
 const faqV = {};
-for (let i = 0; i < 9; i++) {
+for (let i = 0; i < 10; i++) {
 const on = !!faqOpen[i];
 faqV['faqExp' + i] = on ? 'true' : 'false';
 faqV['faqToggle' + i] = () => { const cur = (this.state && this.state.faqOpen) || {}; this.setState({ faqOpen: Object.assign({}, cur, { [i]: !cur[i] }) }); };
@@ -611,7 +611,7 @@ stepDot1: stepDot(true), stepDot2: stepDot(complete), stepDot3: stepDot(!!S.conf
 isSame, isEach: !isSame, isDouble,
 title: isDouble ? T('High Performer') : T('High Flyer'),
 subtitle: isDouble ? T('60 minutes a week, four weeks') : T('30 minutes a week, four weeks'),
-detail: isDouble ? T('Two workouts per session, plus a data review with your coach.') : T('One focused workout per session.'),
+detail: isDouble ? T('Two workouts per session, plus a data review with your trainer.') : T('One focused workout per session.'),
 slotText, slotColor: sameSel ? '#F6FBFF' : '#A9BCCD', picksList,
 price: money(price), basePrice, deposit, hasClinic, due: money(price - deposit), nextClinic, payNote: hasClinic ? T('You\'ll be sent to a secure payment page. The remaining €') + money(price - deposit) + T(' is due by your first session.') : T('You\'ll be sent to a secure payment page. Your €') + deposit + T(' comes off your clinic price if you sign up.'), complete, incomplete: !complete, ctaHint,
 yearOpts: [{ value: '', label: T('Choose a year'), sel: !F.year }].concat(Array.from({ length: 2008 - 1940 + 1 }, (_, i) => { const y = String(2008 - i); return { value: y, label: y, sel: F.year === y }; }), [{ value: 'before 1940', label: T('Before 1940'), sel: F.year === 'before 1940' }]),

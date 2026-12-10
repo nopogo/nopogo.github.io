@@ -25,14 +25,14 @@ contactVals() {
 const S = this.state || {}; const C = S.c || {};
 const T = (s) => (window.I18N ? window.I18N.t(s) : s);
 const set = (k) => (e) => { const cur = (this.state && this.state.c) || {}; this.setState({ c: Object.assign({}, cur, { [k]: e.target.value }), cTried: (this.state || {}).cTried }); };
-const reasons = ['Pilot booking', 'Demo', 'Partnership', 'Press', 'Careers', 'Other'];
+const reasons = ['Clinic booking', 'Demo', 'Partnership', 'Press', 'Careers', 'Other'];
 const missing = [];
 if (!(C.name || '').trim()) missing.push(T('your name'));
 if (!/^\S+@\S+\.\S+$/.test((C.email || '').trim())) missing.push(T('a valid email'));
 if (!(C.msg || '').trim()) missing.push(T('a message'));
 if (!C.consent) missing.push(T('your consent'));
 const pill = (on) => 'flex: 0 1 auto; text-align: center; border: 0; border-radius: 999px; padding: 10px 16px; min-height: 40px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; ' + (on ? 'background: #04C1E2; color: #03111E;' : 'background: transparent; color: #F6FBFF;');
-const reason = C.reason || 'Pilot booking';
+const reason = C.reason || 'Clinic booking';
 return {
 cName: C.name || '', cEmail: C.email || '', cOrg: C.org || '', cMsg: C.msg || '', cConsent: !!C.consent,
 onName: set('name'), onEmail: set('email'), onOrg: set('org'), onMsg: set('msg'), website: C.website || '', onWebsite: set('website'),
