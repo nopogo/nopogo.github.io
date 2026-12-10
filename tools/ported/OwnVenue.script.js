@@ -373,8 +373,8 @@ const payOpts = [['ideal', 'iDEAL'], ['card', 'Card']].map(([v, l]) => ({ label:
 const medOpts = [['no', 'No'], ['yes', 'Yes'], ['skip', "I'd rather not say"]].map(([v, l]) => ({ label: l, pressed: F.meds === v, style: pill(F.meds === v), pick: () => setF('meds', v) }));
 const confirmed = !!S.confirmed;
 const clinicName = len === 'single' ? 'High Flyer' : len === 'double' ? 'High Performer' : len === 'later' ? 'Decide at the launch event' : 'Not chosen yet';
-const bookingLines = [{ label: 'Launch event', value: 'Thu 21 Jan 2027, 18:00–20:00' }, { label: 'Clinic', value: clinicName + (hasClinic ? ' · early bird' : '') }, { label: 'Clinic dates', value: '25 Jan to 20 Feb 2027' }];
-const firstText = 'Thursday 21 January 2027, 18:00–20:00';
+const bookingLines = [{ label: 'Launch event', value: 'Thu 21 Jan 2027, evening' }, { label: 'Clinic', value: clinicName + (hasClinic ? ' · early bird' : '') }, { label: 'Clinic dates', value: '25 Jan to 20 Feb 2027' }];
+const firstText = 'Thursday 21 January 2027, evening';
 const nextClinic = hasClinic ? 'Clinic: ' + clinicName + ', Monday 25 January to Saturday 20 February 2027. We\'ll book your session times with you. €' + money(price - deposit) + ' is due by your first session.' : 'Clinic: Monday 25 January to Saturday 20 February 2027. Choose your programme at the launch event.';
 const submitBooking = (e) => {
 if (e && e.preventDefault) e.preventDefault();

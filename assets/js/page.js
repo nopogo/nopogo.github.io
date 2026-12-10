@@ -406,8 +406,8 @@ const payOpts = [['ideal', 'iDEAL'], ['card', T('Card')]].map(([v, l]) => ({ lab
 const medOpts = [['no', T('No')], ['yes', T('Yes')], ['skip', T("I'd rather not say")]].map(([v, l]) => ({ label: l, pressed: F.meds === v, style: pill(F.meds === v), pick: () => setF('meds', v) }));
 const confirmed = !!S.confirmed;
 const clinicName = len === 'single' ? T('High Flyer') : len === 'double' ? T('High Performer') : len === 'later' ? T('Decide at the launch event') : T('Not chosen yet');
-const bookingLines = [{ label: T('Launch event'), value: T('Thu 21 Jan 2027, 18:00–20:00') }, { label: T('Clinic'), value: clinicName + (hasClinic ? T(' · early bird') : '') }, { label: T('Clinic dates'), value: T('25 Jan to 20 Feb 2027') }];
-const firstText = T('Thursday 21 January 2027, 18:00–20:00');
+const bookingLines = [{ label: T('Launch event'), value: T('Thu 21 Jan 2027, evening') }, { label: T('Clinic'), value: clinicName + (hasClinic ? T(' · early bird') : '') }, { label: T('Clinic dates'), value: T('25 Jan to 20 Feb 2027') }];
+const firstText = T('Thursday 21 January 2027, evening');
 const nextClinic = hasClinic ? T('Clinic: ') + clinicName + T(', Monday 25 January to Saturday 20 February 2027. We\'ll book your session times with you. €') + money(price - deposit) + T(' is due by your first session.') : T('Clinic: Monday 25 January to Saturday 20 February 2027. Choose your programme at the launch event.');
 const submitBooking = (e) => {
 if (e && e.preventDefault) e.preventDefault();

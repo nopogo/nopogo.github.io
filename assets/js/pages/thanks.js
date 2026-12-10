@@ -49,7 +49,7 @@ if (b) this.setState({ booking: b });
 thanksVals() {
 const S = this.state || {};
 const sample = !window.I18N;
-const b = S.booking || (sample ? { ref: 'BRV-7KQ2MX', lines: [{ label: 'Launch event', value: 'Thu 21 Jan 2027, 18:00–20:00' }, { label: 'Clinic', value: 'High Performer · early bird' }, { label: 'Clinic dates', value: '25 Jan to 20 Feb 2027' }], firstText: 'Thursday 21 January 2027, evening', due: 165, deposit: 10 } : null);
+const b = S.booking || (sample ? { ref: 'BRV-7KQ2MX', lines: [{ label: 'Launch event', value: 'Thu 21 Jan 2027, evening' }, { label: 'Clinic', value: 'High Performer · early bird' }, { label: 'Clinic dates', value: '25 Jan to 20 Feb 2027' }], firstText: 'Thursday 21 January 2027, evening', due: 165, deposit: 10 } : null);
 return {
 tHas: !!b, tNone: !b,
 tRef: b ? b.ref : '', tLines: b ? (b.lines || []) : [], tFirst: b ? (b.firstText || '') : '', tDue: b ? b.due : '', tHasDue: !!(b && Number(b.due) > 0), tDep: b ? (b.deposit != null ? b.deposit : 10) : '',

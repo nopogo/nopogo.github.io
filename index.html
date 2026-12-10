@@ -14,7 +14,7 @@
 <link rel="preload" href="assets/fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/bravr.css?v=228d6177">
 <script src="assets/js/config.js?v=f376c68f"></script>
-<script src="assets/js/i18n.js?v=82ce9c68"></script>
+<script src="assets/js/i18n.js?v=b86966d5"></script>
 </head>
 <body data-page>
 <div id="app"></div>
@@ -23,7 +23,7 @@
 <div class="pg" style="background: #03111E; color: #F6FBFF; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 18px; line-height: 1.5; min-width: 0">
 <div aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 1px; pointer-events: none; visibility: hidden; overflow-anchor: none"><sc-for list="{{pgsent}}" as="sn" hint-placeholder-count="0"><div ref="{{sn.ref}}" style="{{sn.style}}"></div></sc-for></div>
 
-<sc-if value="{{noticeOn}}" hint-placeholder-val="{{true}}"><div role="region" aria-label="Notice" style="position: relative; z-index: 41; background: #04C1E2; color: #03111E; text-align: center; padding: 10px 56px; font-family: 'Open Sans', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase"><span>JOIN THE AMSTERDAM LAUNCH EVENT • THU 21 JAN 2027</span><button type="button" aria-label="Close notice" onClick="{{closeNotice}}" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 999px; background: transparent; color: #03111E; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"></path></svg></button></div></sc-if>
+<sc-if value="{{noticeOn}}" hint-placeholder-val="{{true}}"><div role="region" aria-label="Notice" style="position: relative; z-index: 41; background: #04C1E2; color: #03111E; text-align: center; padding: 10px 56px; font-family: 'Open Sans', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase"><a href="#book" style="color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px">JOIN THE AMSTERDAM LAUNCH EVENT • THU 21 JAN 2027</a><button type="button" aria-label="Close notice" onClick="{{closeNotice}}" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 999px; background: transparent; color: #03111E; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"></path></svg></button></div></sc-if>
 
 <header class="hd" style="min-height: 44px; position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
 <div class="hd-brand" style="display: flex; align-items: center; gap: 14px">
@@ -212,7 +212,7 @@
 </div>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px">
-<div style="background: #0A1C2C; border: 1px solid #17304A; border-radius: 20px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px"><p style="font-family: 'Open Sans', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #A9BCCD">When</p><p style="font-size: 18px; line-height: 1.45; color: #F6FBFF">Thursday 21 January 2027, 18:00–⁠20:00</p></div>
+<div style="background: #0A1C2C; border: 1px solid #17304A; border-radius: 20px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px"><p style="font-family: 'Open Sans', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #A9BCCD">When</p><p style="font-size: 18px; line-height: 1.45; color: #F6FBFF">Thursday 21 January 2027, evening</p></div>
 <div style="background: #0A1C2C; border: 1px solid #17304A; border-radius: 20px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px"><p style="font-family: 'Open Sans', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #A9BCCD">Where</p><p style="font-size: 18px; line-height: 1.45; color: #F6FBFF">Central Amsterdam.</p></div>
 <div style="background: #0A1C2C; border: 1px solid #17304A; border-radius: 20px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px"><p style="font-family: 'Open Sans', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #A9BCCD">Your place</p><p style="font-size: 18px; line-height: 1.45; color: #F6FBFF">€10</p><p style="font-size: 14px; line-height: 1.5; color: #A9BCCD">It comes off your clinic price, and it’s fully refundable up to 24 hours before the event starts.</p></div>
 </div>
@@ -314,7 +314,7 @@
 <p style="font-family: 'Open Sans', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #A9BCCD">What happens next</p>
 <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: #C9D6E2; font-size: 16px">
 <li>A confirmation is on its way to {{fEmail}}.</li>
-<li>Launch event: Thursday 21 January 2027, 18:00–20:00, central Amsterdam. We'll email the exact address.</li>
+<li>Launch event: Thursday 21 January 2027, evening, central Amsterdam. We'll email the exact address and time.</li>
 <li>{{nextClinic}}</li>
 <li>Change of plan? Your €{{deposit}} is fully refundable up to 24 hours before the launch event starts.</li>
 </ol>
@@ -347,7 +347,7 @@
 
 <div style="border-top: 1px solid #17304A;"><h3 style="margin: 0; font-size: 18px; font-weight: 600"><button type="button" id="faq-q6" aria-expanded="{{faqExp6}}" aria-controls="faq-a6" onClick="{{faqToggle6}}" style="width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer">Where exactly is it?<span aria-hidden="true" style="{{faqIcon6}}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 1v12M1 7h12"></path></svg></span></button></h3><div id="faq-a6" role="region" aria-labelledby="faq-q6" style="{{faqBody6}}"><div style="min-height: 0; overflow: hidden"><p style="color: #A9BCCD; font-size: 16px; max-width: 640px; padding: 0 48px 22px 0">Central Amsterdam. We'll share the exact address with everyone who signed up.</p></div></div></div>
 
-<div style="border-top: 1px solid #17304A;"><h3 style="margin: 0; font-size: 18px; font-weight: 600"><button type="button" id="faq-q9" aria-expanded="{{faqExp9}}" aria-controls="faq-a9" onClick="{{faqToggle9}}" style="width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer">What should I wear?<span aria-hidden="true" style="{{faqIcon9}}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 1v12M1 7h12"></path></svg></span></button></h3><div id="faq-a9" role="region" aria-labelledby="faq-q9" style="{{faqBody9}}"><div style="min-height: 0; overflow: hidden"><p style="color: #A9BCCD; font-size: 16px; max-width: 640px; padding: 0 48px 22px 0">Whatever you'd wear to the gym or the office. The heart-rate sensor is a strap that goes around your chest, under your top.</p></div></div></div>
+<div style="border-top: 1px solid #17304A;"><h3 style="margin: 0; font-size: 18px; font-weight: 600"><button type="button" id="faq-q9" aria-expanded="{{faqExp9}}" aria-controls="faq-a9" onClick="{{faqToggle9}}" style="width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer">What should I wear?<span aria-hidden="true" style="{{faqIcon9}}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 1v12M1 7h12"></path></svg></span></button></h3><div id="faq-a9" role="region" aria-labelledby="faq-q9" style="{{faqBody9}}"><div style="min-height: 0; overflow: hidden"><p style="color: #A9BCCD; font-size: 16px; max-width: 640px; padding: 0 48px 22px 0">Whatever you'd wear to the gym or the office. The heart-rate sensor is a strap that goes around your chest, directly against the skin, just below the pectoral muscles or breasts.</p></div></div></div>
 
 <div style="border-top: 1px solid #17304A;"><h3 style="margin: 0; font-size: 18px; font-weight: 600"><button type="button" id="faq-q7" aria-expanded="{{faqExp7}}" aria-controls="faq-a7" onClick="{{faqToggle7}}" style="width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer">Can I see a demo?<span aria-hidden="true" style="{{faqIcon7}}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 1v12M1 7h12"></path></svg></span></button></h3><div id="faq-a7" role="region" aria-labelledby="faq-q7" style="{{faqBody7}}"><div style="min-height: 0; overflow: hidden"><p style="color: #A9BCCD; font-size: 16px; max-width: 640px; padding: 0 48px 22px 0">Yes. Request one through the <a href="contact.html">contact form</a>. We usually reply within one working day.</p></div></div></div>
 
@@ -374,7 +374,7 @@
 </template>
 <script src="assets/js/dc-lite.js?v=c0a78972"></script>
 <script src="assets/js/booking.js?v=4f6079d6"></script>
-<script src="assets/js/page.js?v=e65a7304"></script>
+<script src="assets/js/page.js?v=9a88cef5"></script>
 <script src="assets/js/fit-heads.js?v=dd32bda6"></script>
 </body>
 </html>
