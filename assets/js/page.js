@@ -20,10 +20,11 @@ if (isNaN(a)) return '';
 const end = isNaN(b) || b <= a ? new Date(a.getTime() + 2 * 3600e3) : b;
 const z = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const esc = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
-const desc = (ev.description || '') + (ref ? '\nBooking reference: ' + ref : '');
+const tr = (x) => (window.I18N ? window.I18N.t(x) : x);
+const desc = tr(ev.description || '') + (ref ? '\n' + tr('Booking reference: ') + ref : '');
 const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BRAVR Technologies//Pilot//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
 'UID:launch-' + z(a) + (ref ? '-' + String(ref).replace(/[^A-Za-z0-9]/g, '') : '') + '@bravr.io', 'DTSTAMP:' + z(new Date()), 'DTSTART:' + z(a), 'DTEND:' + z(end),
-'SUMMARY:' + esc(ev.title || 'BRAVR launch event'), 'LOCATION:' + esc(ev.location || 'Central Amsterdam'), 'DESCRIPTION:' + esc(desc), 'END:VEVENT', 'END:VCALENDAR'];
+'SUMMARY:' + esc(tr(ev.title || 'BRAVR launch event')), 'LOCATION:' + esc(tr(ev.location || 'Central Amsterdam')), 'DESCRIPTION:' + esc(desc), 'END:VEVENT', 'END:VCALENDAR'];
 return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
 };
 class Component extends DCLogic {
@@ -406,8 +407,8 @@ const payOpts = [['ideal', 'iDEAL'], ['card', T('Card')]].map(([v, l]) => ({ lab
 const medOpts = [['no', T('No')], ['yes', T('Yes')], ['skip', T("I'd rather not say")]].map(([v, l]) => ({ label: l, pressed: F.meds === v, style: pill(F.meds === v), pick: () => setF('meds', v) }));
 const confirmed = !!S.confirmed;
 const clinicName = len === 'single' ? T('High Flyer') : len === 'double' ? T('High Performer') : len === 'later' ? T('Decide at the launch event') : T('Not chosen yet');
-const bookingLines = [{ label: T('Launch event'), value: T('Thu 21 Jan 2027, evening') }, { label: T('Clinic'), value: clinicName + (hasClinic ? T(' · early bird') : '') }, { label: T('Clinic dates'), value: T('25 Jan to 20 Feb 2027') }];
-const firstText = T('Thursday 21 January 2027, evening');
+const bookingLines = [{ label: T('Launch event'), value: T('Thu 21 Jan 2027, 17:30–20:30') }, { label: T('Clinic'), value: clinicName + (hasClinic ? T(' · early bird') : '') }, { label: T('Clinic dates'), value: T('25 Jan to 20 Feb 2027') }];
+const firstText = T('Thursday 21 January 2027, 17:30–20:30');
 const nextClinic = hasClinic ? T('Clinic: ') + clinicName + T(', Monday 25 January to Saturday 20 February 2027. We\'ll book your session times with you. €') + money(price - deposit) + T(' is due by your first session.') : T('Clinic: Monday 25 January to Saturday 20 February 2027. Choose your programme at the launch event.');
 const submitBooking = (e) => {
 if (e && e.preventDefault) e.preventDefault();
@@ -417,7 +418,7 @@ const B = window.BRAVR_BOOKING;
 const ref = B.newRef();
 const payload = {
 signupId: ref, name: (F.name || '').trim(), email: (F.email || '').trim(), phone: (F.phone || '').trim(), train: (F.train || '').trim(),
-health: F.health ? 'none apply' : '', meds: F.meds || '', consent: F.consent ? 'yes' : '', termsAccepted: F.terms ? 'yes' : '', termsVersion: '0.4', payMethod: pay,
+health: F.health ? 'none apply' : '', meds: F.meds || '', consent: F.consent ? 'yes' : '', termsAccepted: F.terms ? 'yes' : '', termsVersion: '0.5', payMethod: pay,
 launchEvent: 'Thu 21 Jan 2027', highFlyer: len === 'single' ? 'yes' : '', highPerformer: len === 'double' ? 'yes' : '', decideAtEvent: len === 'later' ? 'yes' : '',
 listPrice: hasClinic ? '€' + basePrice : '', price: hasClinic ? '€' + money(price) : '', deposit: '€' + deposit, dueAtFirstSession: hasClinic ? '€' + money(price - deposit) : '',
 yearBorn: F.year || '', gender: F.gender || '', heardFrom: (F.heard || '').trim(), comingUp: (F.coming || '').trim(), website: F.website || ''

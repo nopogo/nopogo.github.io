@@ -14,10 +14,11 @@ if (isNaN(a)) return '';
 const end = isNaN(b) || b <= a ? new Date(a.getTime() + 2 * 3600e3) : b;
 const z = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const esc = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
-const desc = (ev.description || '') + (ref ? '\nBooking reference: ' + ref : '');
+const tr = (x) => (window.I18N ? window.I18N.t(x) : x);
+const desc = tr(ev.description || '') + (ref ? '\n' + tr('Booking reference: ') + ref : '');
 const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BRAVR Technologies//Pilot//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
 'UID:launch-' + z(a) + (ref ? '-' + String(ref).replace(/[^A-Za-z0-9]/g, '') : '') + '@bravr.io', 'DTSTAMP:' + z(new Date()), 'DTSTART:' + z(a), 'DTEND:' + z(end),
-'SUMMARY:' + esc(ev.title || 'BRAVR launch event'), 'LOCATION:' + esc(ev.location || 'Central Amsterdam'), 'DESCRIPTION:' + esc(desc), 'END:VEVENT', 'END:VCALENDAR'];
+'SUMMARY:' + esc(tr(ev.title || 'BRAVR launch event')), 'LOCATION:' + esc(tr(ev.location || 'Central Amsterdam')), 'DESCRIPTION:' + esc(desc), 'END:VEVENT', 'END:VCALENDAR'];
 return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
 };
 class Component extends DCLogic {
@@ -49,7 +50,7 @@ if (b) this.setState({ booking: b });
 thanksVals() {
 const S = this.state || {};
 const sample = !window.I18N;
-const b = S.booking || (sample ? { ref: 'BRV-7KQ2MX', lines: [{ label: 'Launch event', value: 'Thu 21 Jan 2027, evening' }, { label: 'Clinic', value: 'High Performer · early bird' }, { label: 'Clinic dates', value: '25 Jan to 20 Feb 2027' }], firstText: 'Thursday 21 January 2027, evening', due: 165, deposit: 10 } : null);
+const b = S.booking || (sample ? { ref: 'BRV-7KQ2MX', lines: [{ label: 'Launch event', value: 'Thu 21 Jan 2027, 17:30–20:30' }, { label: 'Clinic', value: 'High Performer · early bird' }, { label: 'Clinic dates', value: '25 Jan to 20 Feb 2027' }], firstText: 'Thursday 21 January 2027, 17:30–20:30', due: 165, deposit: 10 } : null);
 return {
 tHas: !!b, tNone: !b,
 tRef: b ? b.ref : '', tLines: b ? (b.lines || []) : [], tFirst: b ? (b.firstText || '') : '', tDue: b ? b.due : '', tHasDue: !!(b && Number(b.due) > 0), tDep: b ? (b.deposit != null ? b.deposit : 10) : '',
