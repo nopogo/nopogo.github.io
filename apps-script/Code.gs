@@ -31,6 +31,19 @@ const COLUMNS = [
   'referrer', 'page'
 ];
 
+// Asks Cloudflare whether a Turnstile token is real. Each token works once and expires after 5 minutes.
+function turnstileOk_(token, secret) {
+  if (!token) return false;
+  try {
+    const res = UrlFetchApp.fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'post', payload: { secret: secret, response: String(token) }, muteHttpExceptions: true
+    });
+    return JSON.parse(res.getContentText()).success === true;
+  } catch (err) {
+    return false;
+  }
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -39,6 +52,9 @@ function doPost(e) {
     if (data.website) return json({ ok: true }); // honeypot
 
     if (data.intent === 'contact') {
+      // Bot check: when TURNSTILE_SECRET is set in Script properties, drop messages without a valid Turnstile token.
+      const tsSecret = PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET');
+      if (tsSecret && !turnstileOk_(data.turnstile, tsSecret)) return json({ ok: false, error: 'bot check failed' });
       const cs = getSheet_(CONTACT_SHEET, CONTACT_COLUMNS);
       cs.appendRow(CONTACT_COLUMNS.map(h => data[h] == null ? '' : String(data[h]).slice(0, 5000)));
       return json({ ok: true });

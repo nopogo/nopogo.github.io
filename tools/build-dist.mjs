@@ -14,6 +14,8 @@ mkdirSync(dist);
 const pages = readdirSync(root).filter(f => f.endsWith(".html"));
 for (const f of pages) cpSync(join(root, f), join(dist, f));
 cpSync(join(root, "assets"), join(dist, "assets"), { recursive: true });
+// robots.txt (asks AI crawlers to stay away; search engines stay allowed)
+cpSync(join(root, "robots.txt"), join(dist, "robots.txt"));
 
 let count = 0, bytes = 0;
 (function walk(d) {

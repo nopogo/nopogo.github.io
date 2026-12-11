@@ -16,6 +16,11 @@ window.BRAVR_CONFIG = {
   // Leave the list empty and any code someone types counts.
   DISCOUNT_CODES: ["UNITY50", "FRIENDS50"],
 
+  // Cloudflare Turnstile site key for the bot check on the contact form (Cloudflare dashboard → Turnstile → Add widget).
+  // Leave empty to switch the check off. The matching secret key goes in Apps Script → Project Settings →
+  // Script properties as TURNSTILE_SECRET. Set both at the same time.
+  TURNSTILE_SITE_KEY: "",
+
   // Launch event for the "Add launch event to calendar" button (a downloadable .ics file).
   // Leave start empty to hide the button. Times with the Amsterdam offset: +01:00 in winter.
   LAUNCH_EVENT: {

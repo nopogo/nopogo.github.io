@@ -15,6 +15,8 @@
 
   var NL = {
     // ---- NL v2 (Jacob, 10–11 Dec 2026)
+    "the security check": "de beveiligingscheck",
+    "hosts this website and runs the security check on the contact form (Turnstile), which tells people and bots apart without advertising cookies.": "host deze website en voert de beveiligingscheck op het contactformulier uit (Turnstile), die mensen en bots uit elkaar houdt zonder advertentiecookies.",
     "These terms are the agreement between you and BRAVR Technologies BV for the BRAVR Amsterdam clinic. They apply once you tick the box at checkout and pay for your reservation for the launch event.": "Deze voorwaarden zijn de overeenkomst tussen jou en BRAVR Technologies BV voor de BRAVR-clinic in Amsterdam. Ze gelden zodra je bij het afrekenen het vakje aanvinkt en je reservering voor de openingsavond betaalt.",
     "Clinic booking:": "Clinicboeking:",
     "To contact you about the products, services or clinics you asked about.": "Om contact met je op te nemen over de producten, diensten of clinics waar je naar vroeg.",
