@@ -623,7 +623,7 @@
     "Between flag football, a pair of kids, and a career from startup to scale-up to IPO,": "Naast flag football, twee kinderen en een carrière van startup via scale-up naar beursgang,",
     "I live to help high-performing teams scale quickly, solve problems, and occasionally score a TD or two.": "leef ik ervoor om sterke teams snel te laten groeien, problemen op te lossen en af en toe een touchdown te scoren.",
 
-    "A Master’s student in Brain and Cognition who is obsessed with psychology and occultism. Loves bad puns, mysteries and big questions, and can’t stand wet socks.": "Masterstudent Brain and Cognition, geobsedeerd door psychologie en het occulte. Houdt van flauwe woordgrappen, mysteries en grote vragen, en kan niet tegen natte sokken.",
+    "A Master’s graduate in Brain and Cognition who is obsessed with psychology and occultism. Loves bad puns, mysteries and big questions, and can’t stand wet socks.": "Afgestudeerd in de master Brain and Cognition, geobsedeerd door psychologie en het occulte. Houdt van flauwe woordgrappen, mysteries en grote vragen, en kan niet tegen natte sokken.",
     "A sonic artist and an anthropologist who grew up on a diet of punk and spooky FX tapes. Most importantly, the father of a super curious and totally wild boy.": "Geluidskunstenaar en antropoloog, opgegroeid met punk en cassettes vol griezelige geluidseffecten. En vooral: vader van een supernieuwsgierige wildebras.",
     "Friend. Wanderer. Wizard. Traveller.": "Vriend. Zwerver. Tovenaar. Reiziger.",
     "I am many different things to many different people, but above all else I strive": "Ik ben van alles voor iedereen, maar bovenal wil ik",
@@ -707,7 +707,6 @@
     "From startup to scale-up to IPO; helps high-performing teams scale.": "Van startup via scale-up naar beursgang; helpt goed presterende teams groeien.",
     "Audio": "Audio",
     "Sonic artist and anthropologist.": "Geluidskunstenaar en antropoloog.",
-    "Master’s student in Brain and Cognition at the University of Amsterdam.": "Masterstudent Brain and Cognition aan de Universiteit van Amsterdam.",
     "Joy": "Vreugde",
     "Company dog. Chief morale officer.": "Bedrijfshond. Hoofd moraal.",
     "What about you?": "En jij?",
